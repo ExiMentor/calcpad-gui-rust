@@ -1,0 +1,3 @@
+[submodule "engine/CalcpadCE"]
+	path = engine/CalcpadCE
+	url = https://github.com/ExiMentor/CalcpadCE.git
