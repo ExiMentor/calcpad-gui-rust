@@ -22,7 +22,12 @@ pub fn export(engine: &Engine, text: &str, places: i64, comma: bool, format: For
     let source = engine_source(text, places);
     let out = engine::run(engine, &source, format, false).map_err(|e| {
         let msg = e.to_string();
-        if msg.contains("wkhtmltopdf") {
+        if format == Format::Pdf && msg.contains("PDF export is not currently available") {
+            "PDF export is not available with this version of the CalcpadCE engine.\n\
+             Use Export ▾ → Open report in browser and print to PDF from there,\n\
+             or export a Word document."
+                .to_string()
+        } else if msg.contains("wkhtmltopdf") {
             "PDF export needs the program wkhtmltopdf, which Calcpad uses to print PDFs.\n\
              Install it (Debian/Ubuntu/Mint: sudo apt install wkhtmltopdf) and try again,\n\
              or use Export ▾ → Open report in browser and print to PDF from there."
