@@ -60,7 +60,7 @@ highlight.rs       syntax colouring (same colours as before)
 preview/           dom.rs (HTML parser), layout.rs (native math layout),
                    linemap.rs (report block → worksheet line), mod.rs (view widget)
 calc.rs            background worker; newest request wins, pending edits are never lost
-engine.rs          CLI discovery (setting → $CALCPAD_CLI → PATH → install dirs → local build)
+engine.rs          engine discovery ($CALCPAD_CLI → external engine if enabled → bundled engine → system)
 export.rs          HTML/PDF/DOCX export, quick Word export, open with default app
 domain/            pure logic: expressions, numbers, docx  (unit-tested)
 settings.rs        settings.json compatible with 4.0.0 (+ new keys, unknown keys kept)
@@ -84,16 +84,73 @@ fonts.rs           system fonts (Roboto/Noto/Liberation/DejaVu/Cambria/Segoe), f
 
 Not carried over: the GtkSourceView language file install (not needed any more).
 
+## Calculation engine
+
+The CalcpadCE engine is developed in the fork **ExiMentor/CalcpadCE** and included
+here as a Git submodule in `engine/CalcpadCE`, pinned to an exact commit (branch
+`calcpad-gui`: upstream plus small CLI fixes). Releases bundle it as a
+self-contained .NET application, so users need **no .NET runtime, no engine
+download and no configuration**:
+
+```
+calcpadce-gui/                 (inside the AppImage: usr/lib/calcpadce-gui/)
+├── calcpad-gui                GUI
+├── engine/                    self-contained CalcpadCE CLI (single file, linux-x64)
+│   ├── Cli, libSkiaSharp.so   engine and its plot/graphics library
+│   ├── Settings.xml, doc/     report templates, help, third-party notices
+│   ├── dotnet-runtime/        .NET runtime licence and notices
+│   └── VERSION                engine version + exact commit
+└── licenses/                  GUI licence (MIT), Rust notices, engine licence, index
+```
+
+Engine lookup order: `CALCPAD_CLI` (developers) → external engine (only when
+*Settings → Advanced: external engine* is switched on) → **bundled engine** →
+system installations. Debug builds also find `build/engine/<rid>/` from
+`scripts/build-engine.sh`. `--doctor` shows the engine in use, its version and
+checks a simple, a unit and a plot calculation.
+
+The bundled engine is built without ICU (globalization-invariant), so it does not
+depend on the system's ICU library. Report output is identical to a standard
+build (verified on all example worksheets). Full HTML/Word exports always use a
+decimal point; the GUI's *0,0* setting switches them to a decimal comma.
+
 ## Build, run, test
 
 ```sh
+git submodule update --init          # engine sources
+scripts/build-engine.sh              # self-contained engine -> build/engine/linux-x64
 cargo build --release
 ./target/release/calcpad-gui [worksheet.cpd]
 ./target/release/calcpad-gui --doctor
-cargo test            # 28 tests; two run the real engine when it is installed
+cargo test                           # GUI tests (engine tests use build/engine in debug builds)
+scripts/test-engine.sh               # engine unit tests + golden comparison on all examples
 ```
 
-The engine is found automatically; otherwise set `CALCPAD_CLI` or choose the file
-in *☰ → Settings*. PDF export additionally needs `wkhtmltopdf` (a requirement of
-the Calcpad engine). `CALCPAD_GUI_CONFIG=/path/settings.json` uses a separate
-settings file.
+`scripts/ensure-dotnet-sdk.sh` downloads the exact .NET SDK pinned in the engine's
+`global.json` into `~/.cache/calcpad-gui/` when it is not installed (checked
+against Microsoft's published SHA-512). `CALCPAD_GUI_CONFIG=/path/settings.json`
+uses a separate settings file.
+
+## Linux release (AppImage)
+
+```sh
+scripts/build-appimage.sh            # -> dist/CalcPadCE-GUI-<version>-x86_64.AppImage (+ .sha256)
+scripts/test-appimage.sh             # smoke tests of the AppImage itself
+```
+
+The build is reproducible from a commit: engine from the pinned submodule with the
+pinned SDK; GUI built with `--locked` in a container pinned by digest (Ubuntu 22.04,
+glibc 2.35, Rust from `rust-toolchain.toml`); appimagetool and the AppImage
+runtime pinned by version and SHA-256; timestamps from the commit date
+(`SOURCE_DATE_EPOCH`). Requirements: Docker, curl, python3, git, bubblewrap (tests).
+
+The AppImage runs on x86_64 Linux with glibc 2.35 or newer (Ubuntu 22.04+,
+Debian 12+, Linux Mint 21+, Fedora 36+). It does not contain Georgia Pro fonts,
+example collections or wkhtmltopdf; PDF export is not available in this release
+(engine 8.0 removed it; *Export ▾ → Open report in browser* can print to PDF).
+
+The smoke tests run the AppImage in a bubblewrap sandbox without any .NET
+installation, external engine, `CALCPAD_CLI` or user settings, and check start-up,
+engine detection, simple/unit/plot calculations, `--doctor` version reporting,
+that a stored external engine path does not override the bundled engine, the
+normal FUSE start, and the presence of licences and absence of forbidden files.
