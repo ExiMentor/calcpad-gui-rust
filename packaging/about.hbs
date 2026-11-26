@@ -1,0 +1,23 @@
+CalcPadCE GUI - third-party notices
+===================================
+
+The CalcPadCE GUI program is built from the following open-source Rust
+libraries (and the fonts embedded in some of them). Their licences are
+reproduced below.
+
+{{#each overview}}
+- {{{name}}} ({{count}} use{{#if (gt count 1)}}s{{/if}})
+{{/each}}
+
+{{#each licenses}}
+--------------------------------------------------------------------------------
+{{{name}}} ({{id}})
+
+Used by:
+{{#each used_by}}
+  - {{crate.name}} {{crate.version}}{{#if crate.repository}} <{{crate.repository}}>{{/if}}
+{{/each}}
+
+{{{text}}}
+
+{{/each}}
