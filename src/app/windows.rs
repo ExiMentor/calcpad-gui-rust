@@ -157,32 +157,55 @@ impl App {
         egui::Window::new("Settings").open(&mut open).collapsible(false).default_width(520.0).show(ctx, |ui| {
             ui.heading("Calculation engine");
             match &self.engine {
-                Ok(e) => ui.label(RichText::new(format!("✔ {}", e.description)).color(Color32::from_rgb(0x22, 0x99, 0x44))),
-                Err(_) => ui.label(RichText::new("✖ Not found").color(Color32::from_rgb(0xcc, 0x33, 0x33))),
+                Ok(e) => {
+                    let what = match e.source {
+                        engine::Source::Bundled => "Bundled engine".to_string(),
+                        other => format!("{} engine", other.label()),
+                    };
+                    ui.label(RichText::new(format!("✔ {what} {}", e.version_text())).color(Color32::from_rgb(0x22, 0x99, 0x44)));
+                    ui.label(RichText::new(e.file().display().to_string()).small().weak());
+                }
+                Err(_) => {
+                    ui.label(RichText::new("✖ Not found").color(Color32::from_rgb(0xcc, 0x33, 0x33)));
+                }
             };
-            ui.horizontal(|ui| {
-                ui.label("Engine file:");
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.settings.cli_path)
-                        .hint_text("automatic (Cli.dll / CalcpadCli)")
-                        .desired_width(260.0),
-                );
-                if ui.button("Browse…").clicked() && !self.dialog_busy {
-                    self.dialog_busy = true;
-                    let dir = self.last_dir();
-                    self.spawn(ctx, move || {
-                        Msg::EnginePicked(
-                            rfd::FileDialog::new()
-                                .set_title("Choose the Calcpad engine (Cli.dll or Cli)")
-                                .set_directory(dir)
-                                .pick_file(),
-                        )
+            egui::CollapsingHeader::new("Advanced: external engine")
+                .default_open(self.settings.engine_external)
+                .show(ui, |ui| {
+                    ui.label(
+                        RichText::new("Normally not needed: the engine shipped with this program is used automatically. For engine development, choose another engine here or set CALCPAD_CLI.")
+                            .small()
+                            .weak(),
+                    );
+                    if ui.checkbox(&mut self.settings.engine_external, "Use an external engine instead of the bundled one").changed() {
+                        self.redetect_engine();
+                    }
+                    ui.add_enabled_ui(self.settings.engine_external, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label("Engine file:");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.settings.cli_path)
+                                    .hint_text("Cli, Cli.exe or Cli.dll")
+                                    .desired_width(240.0),
+                            );
+                            if ui.button("Browse…").clicked() && !self.dialog_busy {
+                                self.dialog_busy = true;
+                                let dir = self.last_dir();
+                                self.spawn(ctx, move || {
+                                    Msg::EnginePicked(
+                                        rfd::FileDialog::new()
+                                            .set_title("Choose a CalcpadCE engine (Cli, Cli.exe or Cli.dll)")
+                                            .set_directory(dir)
+                                            .pick_file(),
+                                    )
+                                });
+                            }
+                        });
                     });
-                }
-                if ui.button("Detect again").clicked() {
-                    self.redetect_engine();
-                }
-            });
+                    if ui.button("Detect again").clicked() {
+                        self.redetect_engine();
+                    }
+                });
             ui.add_space(8.0);
             ui.heading("Report");
             let mut changed = false;
@@ -323,7 +346,14 @@ impl App {
                 let _ = std::fs::create_dir_all(parent);
             }
             match image::RgbaImage::from_raw(w as u32, h as u32, bytes).map(|i| i.save(&path)) {
-                Some(Ok(())) => eprintln!("Screenshot saved to {}", path.display()),
+                Some(Ok(())) => {
+                    eprintln!("Screenshot saved to {}", path.display());
+                    // One-line summary for automated start-up tests.
+                    match &self.engine {
+                        Ok(e) => eprintln!("Engine: {} {} | Status: {}", e.source.label(), e.version_text(), self.status),
+                        Err(_) => eprintln!("Engine: NOT FOUND | Status: {}", self.status),
+                    }
+                }
                 Some(Err(e)) => eprintln!("Screenshot failed: {e}"),
                 None => eprintln!("Screenshot failed: bad image size"),
             }

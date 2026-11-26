@@ -25,7 +25,10 @@ pub struct Settings {
     pub keyboard_favorites: Vec<Favorite>,
     pub keyboard_visible: bool,
     // ---- additions of the Rust version (ignored by the previous GUI)
+    /// Path of an external engine (advanced; used only when `engine_external`).
     pub cli_path: String,
+    /// Use the external engine instead of the bundled one (advanced option).
+    pub engine_external: bool,
     pub editor_zoom: f32,
     pub preview_zoom: f32,
     pub keep_small_values: bool,
@@ -52,6 +55,7 @@ impl Default for Settings {
             keyboard_favorites: Vec::new(),
             keyboard_visible: true,
             cli_path: String::new(),
+            engine_external: false,
             editor_zoom: 1.0,
             preview_zoom: 1.0,
             keep_small_values: true,
@@ -91,7 +95,7 @@ fn lenient_f32(v: &Value) -> Option<f32> {
 
 const KNOWN: &[&str] = &[
     "recent", "dark_preview", "auto_refresh", "last_dir", "schema", "decimal_comma", "decimal_places",
-    "keyboard_favorites", "keyboard_visible", "cli_path", "editor_zoom", "preview_zoom",
+    "keyboard_favorites", "keyboard_visible", "cli_path", "engine_external", "editor_zoom", "preview_zoom",
     "keep_small_values", "follow_cursor", "split_ratio", "syntax_light", "syntax_dark",
 ];
 
@@ -121,6 +125,7 @@ impl Settings {
                 "keyboard_favorites" => s.keyboard_favorites = clean_favorites(v),
                 "keyboard_visible" => s.keyboard_visible = lenient_bool(v).unwrap_or(true),
                 "cli_path" => s.cli_path = v.as_str().unwrap_or_default().to_string(),
+                "engine_external" => s.engine_external = lenient_bool(v).unwrap_or(false),
                 "editor_zoom" => s.editor_zoom = lenient_f32(v).unwrap_or(1.0).clamp(0.7, 2.2),
                 "preview_zoom" => s.preview_zoom = lenient_f32(v).unwrap_or(1.0).clamp(0.7, 2.2),
                 "keep_small_values" => s.keep_small_values = lenient_bool(v).unwrap_or(true),
@@ -162,6 +167,7 @@ impl Settings {
             ("keyboard_favorites", Value::Array(favs)),
             ("keyboard_visible", json!(self.keyboard_visible)),
             ("cli_path", json!(self.cli_path)),
+            ("engine_external", json!(self.engine_external)),
             ("editor_zoom", json!(round2(self.editor_zoom))),
             ("preview_zoom", json!(round2(self.preview_zoom))),
             ("keep_small_values", json!(self.keep_small_values)),
@@ -175,6 +181,11 @@ impl Settings {
             map.insert(k.to_string(), v);
         }
         serde_json::to_string_pretty(&Value::Object(map)).unwrap_or_else(|_| "{}".into())
+    }
+
+    /// External engine path, only when the advanced option is switched on.
+    pub fn external_engine(&self) -> Option<&str> {
+        (self.engine_external && !self.cli_path.trim().is_empty()).then_some(self.cli_path.as_str())
     }
 
     /// Add a file to the front of the recent list (max. 10, no duplicates).

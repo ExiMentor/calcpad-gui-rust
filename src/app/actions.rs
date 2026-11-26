@@ -305,6 +305,7 @@ impl App {
                     self.dialog_busy = false;
                     if let Some(p) = p {
                         self.settings.cli_path = p.display().to_string();
+                        self.settings.engine_external = true;
                         self.redetect_engine();
                     }
                 }
@@ -317,7 +318,7 @@ impl App {
     }
 
     pub(super) fn redetect_engine(&mut self) {
-        self.engine = engine::discover(Some(&self.settings.cli_path));
+        self.engine = engine::discover(self.settings.external_engine());
         self.save_settings();
         match &self.engine {
             Ok(e) => {

@@ -59,7 +59,7 @@ fn main() -> eframe::Result<()> {
     if doctor {
         let path = calcpad_gui::settings::settings_path();
         let s = calcpad_gui::settings::load(&path);
-        std::process::exit(calcpad_gui::engine::doctor(Some(&s.cli_path), &path));
+        std::process::exit(calcpad_gui::engine::doctor(s.external_engine(), &path));
     }
 
     let shot = screenshot.is_some();

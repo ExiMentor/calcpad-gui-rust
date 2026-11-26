@@ -225,7 +225,7 @@ impl App {
         let settings = settings::load(&settings_path);
         setup_style(&ctx, settings.dark_preview);
 
-        let engine = crate::engine::discover(Some(&settings.cli_path));
+        let engine = crate::engine::discover(settings.external_engine());
         let (tx, rx) = channel();
         let mut app = Self {
             settings,
