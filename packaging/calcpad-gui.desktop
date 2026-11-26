@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=CalcpadCE
+Comment=Engineering calculations with the CalcpadCE engine
+Exec=calcpad-gui %f
+Icon=calcpad-gui
+Terminal=false
+Type=Application
+MimeType=text/x-calcpad;
+Categories=Development;Engineering;Science;
+StartupWMClass=org.community.calcpadce.linuxgui
