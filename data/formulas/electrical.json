@@ -1,0 +1,6387 @@
+{
+ "schema_version": 1,
+ "formulas": [
+  {
+   "id": "ohms_law",
+   "name": "Ohm's law",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "U = R*I",
+   "variables": [
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    }
+   ],
+   "description": "Voltage across a resistance carrying a current.",
+   "assumptions": [
+    "Linear (ohmic) resistance"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "ohm",
+    "voltage",
+    "current",
+    "resistance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "power_ui",
+   "name": "Electrical power (U·I)",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "P = U*I",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    }
+   ],
+   "description": "Power converted by a two-terminal element.",
+   "assumptions": [
+    "DC or instantaneous values"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "power",
+    "voltage",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "power_i2r",
+   "name": "Power in a resistance (I²R)",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "P = I^2*R",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Power dissipated in a resistance from its current.",
+   "assumptions": [
+    "Linear resistance"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "power",
+    "resistor",
+    "dissipation",
+    "joule"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "power_u2r",
+   "name": "Power in a resistance (U²/R)",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "P = U^2/R",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Power dissipated in a resistance from its voltage.",
+   "assumptions": [
+    "Linear resistance"
+   ],
+   "restrictions": [
+    "R ≠ 0"
+   ],
+   "keywords": [
+    "power",
+    "resistor",
+    "dissipation"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "energy_power_time",
+   "name": "Electrical energy",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "W_e = P*t",
+   "variables": [
+    {
+     "symbol": "W_e",
+     "description": "Electrical energy",
+     "unit": "J"
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    }
+   ],
+   "description": "Energy converted at constant power during a time.",
+   "assumptions": [
+    "Constant power"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "energy",
+    "power",
+    "time"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "charge_current_time",
+   "name": "Electric charge",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "Q = I*t",
+   "variables": [
+    {
+     "symbol": "Q",
+     "description": "Electric charge",
+     "unit": "C"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    }
+   ],
+   "description": "Charge transported by a constant current.",
+   "assumptions": [
+    "Constant current"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "charge",
+    "current",
+    "coulomb"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "energy_charge_voltage",
+   "name": "Energy of a charge",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "W_e = Q*U",
+   "variables": [
+    {
+     "symbol": "W_e",
+     "description": "Electrical energy",
+     "unit": "J"
+    },
+    {
+     "symbol": "Q",
+     "description": "Electric charge",
+     "unit": "C"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Energy to move a charge through a potential difference.",
+   "assumptions": [
+    "Constant voltage"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "energy",
+    "charge",
+    "voltage"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "conductance",
+   "name": "Conductance",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "G = 1/R",
+   "variables": [
+    {
+     "symbol": "G",
+     "description": "Conductance",
+     "unit": "S"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Conductance as the reciprocal of resistance.",
+   "assumptions": [],
+   "restrictions": [
+    "R ≠ 0"
+   ],
+   "keywords": [
+    "conductance",
+    "siemens",
+    "resistance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "wire_resistance",
+   "name": "Wire resistance",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "R = ρ*l/A_w",
+   "variables": [
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "ρ",
+     "description": "Resistivity",
+     "unit": "Ω*m"
+    },
+    {
+     "symbol": "l",
+     "description": "Length",
+     "unit": "m"
+    },
+    {
+     "symbol": "A_w",
+     "description": "Conductor cross-section",
+     "unit": "m^2"
+    }
+   ],
+   "description": "Resistance of a uniform conductor.",
+   "assumptions": [
+    "Uniform cross-section, DC"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "wire",
+    "conductor",
+    "resistivity",
+    "cable"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "temp_coeff",
+   "name": "Temperature dependence of resistance",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "R_T = R_0*(1 + α*(T - T_0))",
+   "variables": [
+    {
+     "symbol": "R_T",
+     "description": "Resistance at temperature T",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_0",
+     "description": "Resistance at reference temperature",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "α",
+     "description": "Temperature coefficient of resistance",
+     "unit": "1/K"
+    },
+    {
+     "symbol": "T",
+     "description": "Temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "T_0",
+     "description": "Reference temperature",
+     "unit": "K"
+    }
+   ],
+   "description": "Linear approximation of a resistance at another temperature.",
+   "assumptions": [
+    "Linear temperature coefficient over the range"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "temperature",
+    "coefficient",
+    "resistance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "current_density",
+   "name": "Current density",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "J_d = I/A_w",
+   "variables": [
+    {
+     "symbol": "J_d",
+     "description": "Current density",
+     "unit": "A/m^2"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "A_w",
+     "description": "Conductor cross-section",
+     "unit": "m^2"
+    }
+   ],
+   "description": "Current per conductor cross-section.",
+   "assumptions": [
+    "Uniform current distribution"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "current",
+    "density",
+    "conductor"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "efficiency",
+   "name": "Efficiency",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "η = P_out/P_in",
+   "variables": [
+    {
+     "symbol": "η",
+     "description": "Efficiency",
+     "unit": ""
+    },
+    {
+     "symbol": "P_out",
+     "description": "Output power",
+     "unit": "W"
+    },
+    {
+     "symbol": "P_in",
+     "description": "Input power",
+     "unit": "W"
+    }
+   ],
+   "description": "Ratio of output to input power.",
+   "assumptions": [],
+   "restrictions": [
+    "P_in > 0"
+   ],
+   "keywords": [
+    "efficiency",
+    "power",
+    "loss"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "line_drop",
+   "name": "Voltage drop of a two-wire line",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Fundamentals",
+   "formula": "ΔU = 2*l*I*ρ/A_w",
+   "variables": [
+    {
+     "symbol": "ΔU",
+     "description": "Voltage difference / drop",
+     "unit": "V"
+    },
+    {
+     "symbol": "l",
+     "description": "Length",
+     "unit": "m"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "ρ",
+     "description": "Resistivity",
+     "unit": "Ω*m"
+    },
+    {
+     "symbol": "A_w",
+     "description": "Conductor cross-section",
+     "unit": "m^2"
+    }
+   ],
+   "description": "DC voltage drop over the out and return conductor of length l.",
+   "assumptions": [
+    "DC, uniform conductor"
+   ],
+   "restrictions": [
+    "l = one-way length"
+   ],
+   "keywords": [
+    "voltage drop",
+    "cable",
+    "line",
+    "wire"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "series_2",
+   "name": "Series resistance (2)",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "R_s = R_1 + R_2",
+   "variables": [
+    {
+     "symbol": "R_s",
+     "description": "Series (total) resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Total resistance of two resistors in series.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "series",
+    "resistance",
+    "network"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "series_3",
+   "name": "Series resistance (3)",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "R_s = R_1 + R_2 + R_3",
+   "variables": [
+    {
+     "symbol": "R_s",
+     "description": "Series (total) resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_3",
+     "description": "Resistance 3",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Total resistance of three resistors in series.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "series",
+    "resistance",
+    "network"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "parallel_2",
+   "name": "Parallel resistance (2)",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "R_p = R_1*R_2/(R_1 + R_2)",
+   "variables": [
+    {
+     "symbol": "R_p",
+     "description": "Parallel (total) resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Total resistance of two resistors in parallel.",
+   "assumptions": [],
+   "restrictions": [
+    "R_1 + R_2 ≠ 0"
+   ],
+   "keywords": [
+    "parallel",
+    "resistance",
+    "network"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "parallel_3",
+   "name": "Parallel resistance (3)",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "R_p = 1/(1/R_1 + 1/R_2 + 1/R_3)",
+   "variables": [
+    {
+     "symbol": "R_p",
+     "description": "Parallel (total) resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_3",
+     "description": "Resistance 3",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Total resistance of three resistors in parallel.",
+   "assumptions": [],
+   "restrictions": [
+    "No resistance is zero"
+   ],
+   "keywords": [
+    "parallel",
+    "resistance",
+    "network"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "voltage_divider",
+   "name": "Voltage divider",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "U_out = U_in*R_2/(R_1 + R_2)",
+   "variables": [
+    {
+     "symbol": "U_out",
+     "description": "Output voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Unloaded output voltage across R_2.",
+   "assumptions": [
+    "No load current at the output"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "divider",
+    "voltage",
+    "potentiometer"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "voltage_divider_loaded",
+   "name": "Loaded voltage divider",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "U_out = U_in*(R_2*R_L/(R_2 + R_L))/(R_1 + R_2*R_L/(R_2 + R_L))",
+   "variables": [
+    {
+     "symbol": "U_out",
+     "description": "Output voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_L",
+     "description": "Load resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Output voltage of a divider with a load R_L in parallel to R_2.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "divider",
+    "load",
+    "voltage"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "current_divider",
+   "name": "Current divider",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "I_1 = I*R_2/(R_1 + R_2)",
+   "variables": [
+    {
+     "symbol": "I_1",
+     "description": "Current 1",
+     "unit": "A"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Current through R_1 when two resistors in parallel share a current I.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "divider",
+    "current",
+    "parallel"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "kvl_3",
+   "name": "Kirchhoff's voltage law (series loop)",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "U_s = U_1 + U_2 + U_3",
+   "variables": [
+    {
+     "symbol": "U_s",
+     "description": "Source voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_1",
+     "description": "Voltage 1",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_2",
+     "description": "Voltage 2",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_3",
+     "description": "Voltage 3",
+     "unit": "V"
+    }
+   ],
+   "description": "The source voltage equals the sum of the voltage drops around a loop.",
+   "assumptions": [
+    "Lumped circuit"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "kirchhoff",
+    "kvl",
+    "mesh",
+    "loop"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "kcl_3",
+   "name": "Kirchhoff's current law (node)",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "I_in = I_1 + I_2 + I_3",
+   "variables": [
+    {
+     "symbol": "I_in",
+     "description": "Current into the node",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_1",
+     "description": "Current 1",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_2",
+     "description": "Current 2",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_3",
+     "description": "Current 3",
+     "unit": "A"
+    }
+   ],
+   "description": "Current into a node equals the currents leaving it.",
+   "assumptions": [
+    "Lumped circuit"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "kirchhoff",
+    "kcl",
+    "node"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "thevenin_voltage",
+   "name": "Thévenin voltage of a divider",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "U_th = U_s*R_2/(R_1 + R_2)",
+   "variables": [
+    {
+     "symbol": "U_th",
+     "description": "Thévenin voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_s",
+     "description": "Source voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Open-circuit voltage of a source with a divider R_1/R_2.",
+   "assumptions": [
+    "Ideal voltage source"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "thevenin",
+    "equivalent",
+    "source"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "thevenin_resistance",
+   "name": "Thévenin resistance of a divider",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "R_th = R_1*R_2/(R_1 + R_2)",
+   "variables": [
+    {
+     "symbol": "R_th",
+     "description": "Thévenin resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Output resistance of a divider (source shorted).",
+   "assumptions": [
+    "Ideal voltage source"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "thevenin",
+    "equivalent",
+    "resistance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "norton_current",
+   "name": "Norton current",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "I_N = U_th/R_th",
+   "variables": [
+    {
+     "symbol": "I_N",
+     "description": "Norton current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_th",
+     "description": "Thévenin voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_th",
+     "description": "Thévenin resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Short-circuit current of the equivalent source.",
+   "assumptions": [],
+   "restrictions": [
+    "R_th ≠ 0"
+   ],
+   "keywords": [
+    "norton",
+    "equivalent",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "thevenin_load",
+   "name": "Load current from a Thévenin source",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "I_L = U_th/(R_th + R_L)",
+   "variables": [
+    {
+     "symbol": "I_L",
+     "description": "Load current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_th",
+     "description": "Thévenin voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_th",
+     "description": "Thévenin resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_L",
+     "description": "Load resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Current into a load from a Thévenin equivalent.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "thevenin",
+    "load",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "max_power_transfer",
+   "name": "Maximum power transfer",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "P_max = U_th^2/(4*R_th)",
+   "variables": [
+    {
+     "symbol": "P_max",
+     "description": "Maximum power",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_th",
+     "description": "Thévenin voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_th",
+     "description": "Thévenin resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Maximum power into a matched load R_L = R_th.",
+   "assumptions": [
+    "Linear source, matched load"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "matching",
+    "power",
+    "source"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "wheatstone",
+   "name": "Wheatstone bridge balance",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "R_x = R_3*R_2/R_1",
+   "variables": [
+    {
+     "symbol": "R_x",
+     "description": "Unknown resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_3",
+     "description": "Resistance 3",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_2",
+     "description": "Resistance 2",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_1",
+     "description": "Resistance 1",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Unknown resistance at bridge balance.",
+   "assumptions": [
+    "Bridge balanced (zero detector current)"
+   ],
+   "restrictions": [
+    "R_1 ≠ 0"
+   ],
+   "keywords": [
+    "bridge",
+    "wheatstone",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "led_resistor",
+   "name": "Current-limiting resistor (LED / diode)",
+   "category": "Electrical Engineering",
+   "subcategory": "Resistors and Networks",
+   "formula": "R_v = (U_s - U_f)/I_f",
+   "variables": [
+    {
+     "symbol": "R_v",
+     "description": "Series (current-limiting) resistor",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "U_s",
+     "description": "Source voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_f",
+     "description": "Forward voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_f",
+     "description": "Forward current",
+     "unit": "A"
+    }
+   ],
+   "description": "Series resistor for a forward current at a given supply.",
+   "assumptions": [
+    "Constant forward voltage"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "led",
+    "resistor",
+    "series",
+    "current limiting"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "cap_charge",
+   "name": "Capacitor charge",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "Q = C*U",
+   "variables": [
+    {
+     "symbol": "Q",
+     "description": "Electric charge",
+     "unit": "C"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Charge stored at a voltage.",
+   "assumptions": [
+    "Ideal, linear capacitor"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "capacitor",
+    "charge",
+    "capacitance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "capacitor_stored_energy",
+   "name": "Capacitor stored energy",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "E = 1/2*C*U^2",
+   "variables": [
+    {
+     "symbol": "E",
+     "description": "Stored energy",
+     "unit": "J"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Energy stored in an ideal capacitor.",
+   "assumptions": [
+    "Ideal, linear capacitor"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "capacitor",
+    "energy",
+    "capacitance",
+    "voltage",
+    "intrinsic safety"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "cap_energy_charge",
+   "name": "Capacitor energy from charge",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "E = Q^2/(2*C)",
+   "variables": [
+    {
+     "symbol": "E",
+     "description": "Stored energy",
+     "unit": "J"
+    },
+    {
+     "symbol": "Q",
+     "description": "Electric charge",
+     "unit": "C"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Stored energy expressed by the charge.",
+   "assumptions": [
+    "Ideal, linear capacitor"
+   ],
+   "restrictions": [
+    "C ≠ 0"
+   ],
+   "keywords": [
+    "capacitor",
+    "energy",
+    "charge"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "plate_capacitor",
+   "name": "Parallel-plate capacitor",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "C = ε_0*ε_r*A_p/d",
+   "variables": [
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "ε_0",
+     "description": "Vacuum permittivity (8.854e-12 F/m)",
+     "unit": "F/m"
+    },
+    {
+     "symbol": "ε_r",
+     "description": "Relative permittivity",
+     "unit": ""
+    },
+    {
+     "symbol": "A_p",
+     "description": "Plate area",
+     "unit": "m^2"
+    },
+    {
+     "symbol": "d",
+     "description": "Distance / thickness",
+     "unit": "m"
+    }
+   ],
+   "description": "Capacitance of two parallel plates.",
+   "assumptions": [
+    "Plate size ≫ distance (no edge effects)"
+   ],
+   "restrictions": [
+    "d > 0"
+   ],
+   "keywords": [
+    "capacitance",
+    "plate",
+    "permittivity",
+    "dielectric"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "cap_series_2",
+   "name": "Series capacitance (2)",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "C_s = C_1*C_2/(C_1 + C_2)",
+   "variables": [
+    {
+     "symbol": "C_s",
+     "description": "Series (total) capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "C_1",
+     "description": "Capacitance 1",
+     "unit": "F"
+    },
+    {
+     "symbol": "C_2",
+     "description": "Capacitance 2",
+     "unit": "F"
+    }
+   ],
+   "description": "Total capacitance of two capacitors in series.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "series",
+    "capacitance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "cap_series_3",
+   "name": "Series capacitance (3)",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "C_s = 1/(1/C_1 + 1/C_2 + 1/C_3)",
+   "variables": [
+    {
+     "symbol": "C_s",
+     "description": "Series (total) capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "C_1",
+     "description": "Capacitance 1",
+     "unit": "F"
+    },
+    {
+     "symbol": "C_2",
+     "description": "Capacitance 2",
+     "unit": "F"
+    },
+    {
+     "symbol": "C_3",
+     "description": "Capacitance 3",
+     "unit": "F"
+    }
+   ],
+   "description": "Total capacitance of three capacitors in series.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "series",
+    "capacitance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "cap_parallel_2",
+   "name": "Parallel capacitance (2)",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "C_p = C_1 + C_2",
+   "variables": [
+    {
+     "symbol": "C_p",
+     "description": "Parallel (total) capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "C_1",
+     "description": "Capacitance 1",
+     "unit": "F"
+    },
+    {
+     "symbol": "C_2",
+     "description": "Capacitance 2",
+     "unit": "F"
+    }
+   ],
+   "description": "Total capacitance of two capacitors in parallel.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "parallel",
+    "capacitance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_time_constant",
+   "name": "RC time constant",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "τ = R*C",
+   "variables": [
+    {
+     "symbol": "τ",
+     "description": "Time constant",
+     "unit": "s"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Time constant of an RC circuit.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "rc",
+    "time constant",
+    "tau"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_charging",
+   "name": "RC charging voltage",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "u_C = U_0*(1 - exp(-t/(R*C)))",
+   "variables": [
+    {
+     "symbol": "u_C",
+     "description": "Capacitor voltage at time t",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_0",
+     "description": "Source (step) voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Capacitor voltage after switching on a step U_0 (initially discharged).",
+   "assumptions": [
+    "Ideal step source, C discharged at t = 0"
+   ],
+   "restrictions": [
+    "t ≥ 0"
+   ],
+   "keywords": [
+    "rc",
+    "charging",
+    "exponential"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_discharging",
+   "name": "RC discharging voltage",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "u_C = U_0*exp(-t/(R*C))",
+   "variables": [
+    {
+     "symbol": "u_C",
+     "description": "Capacitor voltage at time t",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_0",
+     "description": "Source (step) voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Capacitor voltage while discharging through R from U_0.",
+   "assumptions": [],
+   "restrictions": [
+    "t ≥ 0"
+   ],
+   "keywords": [
+    "rc",
+    "discharging",
+    "exponential"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_charging_current",
+   "name": "RC charging current",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "i_C = U_0/R*exp(-t/(R*C))",
+   "variables": [
+    {
+     "symbol": "i_C",
+     "description": "Capacitor current at time t",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_0",
+     "description": "Source (step) voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Current into a discharged capacitor after a voltage step.",
+   "assumptions": [
+    "Ideal step source"
+   ],
+   "restrictions": [
+    "t ≥ 0"
+   ],
+   "keywords": [
+    "rc",
+    "charging",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_time_to_voltage",
+   "name": "Time to reach a voltage (RC)",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "t = R*C*ln(U_0/(U_0 - u_C))",
+   "variables": [
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "U_0",
+     "description": "Source (step) voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "u_C",
+     "description": "Capacitor voltage at time t",
+     "unit": "V"
+    }
+   ],
+   "description": "Time until a charging capacitor reaches u_C.",
+   "assumptions": [
+    "C discharged at t = 0"
+   ],
+   "restrictions": [
+    "0 ≤ u_C < U_0"
+   ],
+   "keywords": [
+    "rc",
+    "charging",
+    "time"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "capacitor_current",
+   "name": "Capacitor current",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "I = C*ΔU/Δt",
+   "variables": [
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "ΔU",
+     "description": "Voltage difference / drop",
+     "unit": "V"
+    },
+    {
+     "symbol": "Δt",
+     "description": "Time interval",
+     "unit": "s"
+    }
+   ],
+   "description": "Current for a linear voltage change.",
+   "assumptions": [
+    "Constant rate of change"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "capacitor",
+    "current",
+    "slew"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "cap_reactance",
+   "name": "Capacitive reactance",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "X_C = 1/(2*π*f*C)",
+   "variables": [
+    {
+     "symbol": "X_C",
+     "description": "Capacitive reactance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "f",
+     "description": "Frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Magnitude of the reactance of a capacitor at frequency f.",
+   "assumptions": [
+    "Sinusoidal, ideal capacitor"
+   ],
+   "restrictions": [
+    "f > 0"
+   ],
+   "keywords": [
+    "reactance",
+    "capacitor",
+    "ac"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "cap_reactance_omega",
+   "name": "Capacitive reactance (ω)",
+   "category": "Electrical Engineering",
+   "subcategory": "Capacitors",
+   "formula": "X_C = 1/(ω*C)",
+   "variables": [
+    {
+     "symbol": "X_C",
+     "description": "Capacitive reactance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "ω",
+     "description": "Angular frequency",
+     "unit": "1/s"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Reactance with angular frequency.",
+   "assumptions": [
+    "Sinusoidal, ideal capacitor"
+   ],
+   "restrictions": [
+    "ω > 0"
+   ],
+   "keywords": [
+    "reactance",
+    "capacitor",
+    "omega"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ind_energy",
+   "name": "Inductor stored energy",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "E = 1/2*L*I^2",
+   "variables": [
+    {
+     "symbol": "E",
+     "description": "Stored energy",
+     "unit": "J"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    }
+   ],
+   "description": "Magnetic energy stored in an ideal inductor.",
+   "assumptions": [
+    "Linear inductor (no saturation)"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "inductor",
+    "energy",
+    "inductance",
+    "intrinsic safety"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ind_voltage",
+   "name": "Inductor voltage",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "U = L*ΔI/Δt",
+   "variables": [
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "ΔI",
+     "description": "Current change",
+     "unit": "A"
+    },
+    {
+     "symbol": "Δt",
+     "description": "Time interval",
+     "unit": "s"
+    }
+   ],
+   "description": "Voltage for a linear current change.",
+   "assumptions": [
+    "Constant rate of change"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "inductor",
+    "voltage",
+    "induction"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ind_series_2",
+   "name": "Series inductance (2)",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "L_s = L_1 + L_2",
+   "variables": [
+    {
+     "symbol": "L_s",
+     "description": "Series (total) inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_1",
+     "description": "Inductance 1",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_2",
+     "description": "Inductance 2",
+     "unit": "H"
+    }
+   ],
+   "description": "Total inductance of two uncoupled inductors in series.",
+   "assumptions": [
+    "No magnetic coupling"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "series",
+    "inductance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ind_parallel_2",
+   "name": "Parallel inductance (2)",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "L_p = L_1*L_2/(L_1 + L_2)",
+   "variables": [
+    {
+     "symbol": "L_p",
+     "description": "Parallel (total) inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_1",
+     "description": "Inductance 1",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_2",
+     "description": "Inductance 2",
+     "unit": "H"
+    }
+   ],
+   "description": "Total inductance of two uncoupled inductors in parallel.",
+   "assumptions": [
+    "No magnetic coupling"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "parallel",
+    "inductance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ind_series_coupled",
+   "name": "Coupled inductors in series",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "L_s = L_1 + L_2 + 2*M",
+   "variables": [
+    {
+     "symbol": "L_s",
+     "description": "Series (total) inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_1",
+     "description": "Inductance 1",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_2",
+     "description": "Inductance 2",
+     "unit": "H"
+    },
+    {
+     "symbol": "M",
+     "description": "Mutual inductance",
+     "unit": "H"
+    }
+   ],
+   "description": "Series inductance with aiding mutual coupling.",
+   "assumptions": [
+    "Aiding (in-phase) coupling"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "coupling",
+    "mutual",
+    "inductance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "mutual_inductance",
+   "name": "Mutual inductance",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "M = k*sqrt(L_1*L_2)",
+   "variables": [
+    {
+     "symbol": "M",
+     "description": "Mutual inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "k",
+     "description": "Coupling factor",
+     "unit": ""
+    },
+    {
+     "symbol": "L_1",
+     "description": "Inductance 1",
+     "unit": "H"
+    },
+    {
+     "symbol": "L_2",
+     "description": "Inductance 2",
+     "unit": "H"
+    }
+   ],
+   "description": "Mutual inductance from the coupling factor.",
+   "assumptions": [],
+   "restrictions": [
+    "0 ≤ k ≤ 1"
+   ],
+   "keywords": [
+    "mutual",
+    "coupling",
+    "transformer"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rl_time_constant",
+   "name": "RL time constant",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "τ = L/R",
+   "variables": [
+    {
+     "symbol": "τ",
+     "description": "Time constant",
+     "unit": "s"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Time constant of an RL circuit.",
+   "assumptions": [],
+   "restrictions": [
+    "R ≠ 0"
+   ],
+   "keywords": [
+    "rl",
+    "time constant",
+    "tau"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rl_current_rise",
+   "name": "RL current rise",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "i_L = U_0/R*(1 - exp(-t*R/L))",
+   "variables": [
+    {
+     "symbol": "i_L",
+     "description": "Inductor current at time t",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_0",
+     "description": "Source (step) voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    }
+   ],
+   "description": "Inductor current after a voltage step (initially zero).",
+   "assumptions": [
+    "Ideal step source"
+   ],
+   "restrictions": [
+    "t ≥ 0"
+   ],
+   "keywords": [
+    "rl",
+    "current",
+    "exponential"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rl_current_decay",
+   "name": "RL current decay",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "i_L = I_0*exp(-t*R/L)",
+   "variables": [
+    {
+     "symbol": "i_L",
+     "description": "Inductor current at time t",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_0",
+     "description": "Initial current",
+     "unit": "A"
+    },
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    }
+   ],
+   "description": "Inductor current decaying through R.",
+   "assumptions": [],
+   "restrictions": [
+    "t ≥ 0"
+   ],
+   "keywords": [
+    "rl",
+    "decay",
+    "exponential"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ind_reactance",
+   "name": "Inductive reactance",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "X_L = 2*π*f*L",
+   "variables": [
+    {
+     "symbol": "X_L",
+     "description": "Inductive reactance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "f",
+     "description": "Frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    }
+   ],
+   "description": "Reactance of an inductor at frequency f.",
+   "assumptions": [
+    "Sinusoidal, ideal inductor"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "reactance",
+    "inductor",
+    "ac"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ind_reactance_omega",
+   "name": "Inductive reactance (ω)",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "X_L = ω*L",
+   "variables": [
+    {
+     "symbol": "X_L",
+     "description": "Inductive reactance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "ω",
+     "description": "Angular frequency",
+     "unit": "1/s"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    }
+   ],
+   "description": "Reactance with angular frequency.",
+   "assumptions": [
+    "Sinusoidal, ideal inductor"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "reactance",
+    "inductor",
+    "omega"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "coil_inductance",
+   "name": "Long coil inductance",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "L = μ_0*μ_r*N^2*A_c/l",
+   "variables": [
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "μ_0",
+     "description": "Vacuum permeability (1.2566e-6 H/m)",
+     "unit": "H/m"
+    },
+    {
+     "symbol": "μ_r",
+     "description": "Relative permeability",
+     "unit": ""
+    },
+    {
+     "symbol": "N",
+     "description": "Number of turns",
+     "unit": ""
+    },
+    {
+     "symbol": "A_c",
+     "description": "Core / coil cross-section",
+     "unit": "m^2"
+    },
+    {
+     "symbol": "l",
+     "description": "Length",
+     "unit": "m"
+    }
+   ],
+   "description": "Inductance of a long, thin coil or closed core.",
+   "assumptions": [
+    "Length ≫ diameter, linear core"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "coil",
+    "solenoid",
+    "inductance",
+    "turns"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "inductance_flux",
+   "name": "Inductance from flux linkage",
+   "category": "Electrical Engineering",
+   "subcategory": "Inductors",
+   "formula": "L = N*Φ/I",
+   "variables": [
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "N",
+     "description": "Number of turns",
+     "unit": ""
+    },
+    {
+     "symbol": "Φ",
+     "description": "Magnetic flux",
+     "unit": "Wb"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    }
+   ],
+   "description": "Inductance as flux linkage per current.",
+   "assumptions": [
+    "Linear magnetic circuit"
+   ],
+   "restrictions": [
+    "I ≠ 0"
+   ],
+   "keywords": [
+    "inductance",
+    "flux",
+    "linkage"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "angular_frequency",
+   "name": "Angular frequency",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "ω = 2*π*f",
+   "variables": [
+    {
+     "symbol": "ω",
+     "description": "Angular frequency",
+     "unit": "1/s"
+    },
+    {
+     "symbol": "f",
+     "description": "Frequency",
+     "unit": "Hz"
+    }
+   ],
+   "description": "Angular frequency of a sinusoid.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "omega",
+    "frequency"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "period",
+   "name": "Period",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "T_p = 1/f",
+   "variables": [
+    {
+     "symbol": "T_p",
+     "description": "Period",
+     "unit": "s"
+    },
+    {
+     "symbol": "f",
+     "description": "Frequency",
+     "unit": "Hz"
+    }
+   ],
+   "description": "Duration of one cycle.",
+   "assumptions": [],
+   "restrictions": [
+    "f > 0"
+   ],
+   "keywords": [
+    "period",
+    "frequency"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rms_sine_voltage",
+   "name": "RMS of a sine voltage",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "U_rms = U_peak/sqrt(2)",
+   "variables": [
+    {
+     "symbol": "U_rms",
+     "description": "RMS voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_peak",
+     "description": "Peak voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Effective value of a pure sine.",
+   "assumptions": [
+    "Pure sinusoid"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "rms",
+    "sine",
+    "effective"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rms_sine_current",
+   "name": "RMS of a sine current",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "I_rms = I_peak/sqrt(2)",
+   "variables": [
+    {
+     "symbol": "I_rms",
+     "description": "RMS current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_peak",
+     "description": "Peak current",
+     "unit": "A"
+    }
+   ],
+   "description": "Effective value of a pure sine current.",
+   "assumptions": [
+    "Pure sinusoid"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "rms",
+    "sine",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "peak_to_peak",
+   "name": "Peak-to-peak value",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "U_pp = 2*U_peak",
+   "variables": [
+    {
+     "symbol": "U_pp",
+     "description": "Peak-to-peak voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_peak",
+     "description": "Peak voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Peak-to-peak value of a symmetrical waveform.",
+   "assumptions": [
+    "Symmetrical waveform"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "peak",
+    "amplitude"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rectified_average",
+   "name": "Rectified average of a sine",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "U_avg = 2*U_peak/π",
+   "variables": [
+    {
+     "symbol": "U_avg",
+     "description": "Rectified average voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_peak",
+     "description": "Peak voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Average of the rectified sine.",
+   "assumptions": [
+    "Pure sinusoid"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "average",
+    "rectifier",
+    "sine"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "crest_factor",
+   "name": "Crest factor",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "k_c = U_peak/U_rms",
+   "variables": [
+    {
+     "symbol": "k_c",
+     "description": "Crest factor",
+     "unit": ""
+    },
+    {
+     "symbol": "U_peak",
+     "description": "Peak voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_rms",
+     "description": "RMS voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Ratio of peak to RMS value.",
+   "assumptions": [],
+   "restrictions": [
+    "U_rms > 0"
+   ],
+   "keywords": [
+    "crest",
+    "rms",
+    "peak"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "impedance_rl",
+   "name": "Impedance of series RL",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "Z = sqrt(R^2 + X_L^2)",
+   "variables": [
+    {
+     "symbol": "Z",
+     "description": "Impedance magnitude",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "X_L",
+     "description": "Inductive reactance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Magnitude of the series R-L impedance.",
+   "assumptions": [
+    "Sinusoidal steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "impedance",
+    "rl",
+    "series"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "impedance_rc",
+   "name": "Impedance of series RC",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "Z = sqrt(R^2 + X_C^2)",
+   "variables": [
+    {
+     "symbol": "Z",
+     "description": "Impedance magnitude",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "X_C",
+     "description": "Capacitive reactance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Magnitude of the series R-C impedance.",
+   "assumptions": [
+    "Sinusoidal steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "impedance",
+    "rc",
+    "series"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "impedance_rlc",
+   "name": "Impedance of series RLC",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "Z = sqrt(R^2 + (X_L - X_C)^2)",
+   "variables": [
+    {
+     "symbol": "Z",
+     "description": "Impedance magnitude",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "X_L",
+     "description": "Inductive reactance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "X_C",
+     "description": "Capacitive reactance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Magnitude of the series R-L-C impedance.",
+   "assumptions": [
+    "Sinusoidal steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "impedance",
+    "rlc",
+    "series"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ohms_law_ac",
+   "name": "Ohm's law (AC magnitudes)",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "U = Z*I",
+   "variables": [
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "Z",
+     "description": "Impedance magnitude",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    }
+   ],
+   "description": "RMS (or peak) voltage from impedance and current.",
+   "assumptions": [
+    "Sinusoidal steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "impedance",
+    "ac",
+    "ohm"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "phase_rl",
+   "name": "Phase angle of series RL",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "φ = atan(X_L/R)",
+   "variables": [
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    },
+    {
+     "symbol": "X_L",
+     "description": "Inductive reactance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Angle by which the current lags the voltage.",
+   "assumptions": [
+    "Sinusoidal steady state"
+   ],
+   "restrictions": [
+    "R > 0"
+   ],
+   "keywords": [
+    "phase",
+    "angle",
+    "rl"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "phase_rc",
+   "name": "Phase angle of series RC",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "φ = -atan(X_C/R)",
+   "variables": [
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    },
+    {
+     "symbol": "X_C",
+     "description": "Capacitive reactance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Phase angle of a series R-C circuit (current leads).",
+   "assumptions": [
+    "Sinusoidal steady state"
+   ],
+   "restrictions": [
+    "R > 0"
+   ],
+   "keywords": [
+    "phase",
+    "angle",
+    "rc"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "apparent_power",
+   "name": "Apparent power",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "S = U*I",
+   "variables": [
+    {
+     "symbol": "S",
+     "description": "Apparent power",
+     "unit": "VA"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    }
+   ],
+   "description": "Product of RMS voltage and current.",
+   "assumptions": [
+    "RMS values"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "apparent",
+    "power",
+    "va"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "active_power",
+   "name": "Active power",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "P = U*I*cos(φ)",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    }
+   ],
+   "description": "Real power with phase angle φ.",
+   "assumptions": [
+    "Sinusoidal, RMS values"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "active",
+    "real",
+    "power",
+    "cos phi"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "reactive_power",
+   "name": "Reactive power",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "Q_r = U*I*sin(φ)",
+   "variables": [
+    {
+     "symbol": "Q_r",
+     "description": "Reactive power",
+     "unit": "VAR"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    }
+   ],
+   "description": "Reactive power with phase angle φ.",
+   "assumptions": [
+    "Sinusoidal, RMS values"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "reactive",
+    "power",
+    "var"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "power_triangle",
+   "name": "Power triangle",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "S = sqrt(P^2 + Q_r^2)",
+   "variables": [
+    {
+     "symbol": "S",
+     "description": "Apparent power",
+     "unit": "VA"
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "Q_r",
+     "description": "Reactive power",
+     "unit": "VAR"
+    }
+   ],
+   "description": "Apparent power from active and reactive power.",
+   "assumptions": [
+    "Sinusoidal"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "apparent",
+    "active",
+    "reactive",
+    "power"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "power_factor",
+   "name": "Power factor",
+   "category": "Electrical Engineering",
+   "subcategory": "AC Circuits",
+   "formula": "λ = P/S",
+   "variables": [
+    {
+     "symbol": "λ",
+     "description": "Power factor",
+     "unit": ""
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "S",
+     "description": "Apparent power",
+     "unit": "VA"
+    }
+   ],
+   "description": "Ratio of active to apparent power.",
+   "assumptions": [],
+   "restrictions": [
+    "S > 0"
+   ],
+   "keywords": [
+    "power factor",
+    "cos phi"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "three_phase_power",
+   "name": "Three-phase active power",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "P = sqrt(3)*U_L*I_Line*cos(φ)",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_L",
+     "description": "Line-to-line voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_Line",
+     "description": "Line current",
+     "unit": "A"
+    },
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    }
+   ],
+   "description": "Active power of a balanced three-phase load.",
+   "assumptions": [
+    "Balanced, sinusoidal"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "power",
+    "line"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "three_phase_apparent",
+   "name": "Three-phase apparent power",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "S = sqrt(3)*U_L*I_Line",
+   "variables": [
+    {
+     "symbol": "S",
+     "description": "Apparent power",
+     "unit": "VA"
+    },
+    {
+     "symbol": "U_L",
+     "description": "Line-to-line voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_Line",
+     "description": "Line current",
+     "unit": "A"
+    }
+   ],
+   "description": "Apparent power of a balanced three-phase system.",
+   "assumptions": [
+    "Balanced"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "apparent",
+    "power"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "star_voltage",
+   "name": "Star (phase) voltage",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "U_ph = U_L/sqrt(3)",
+   "variables": [
+    {
+     "symbol": "U_ph",
+     "description": "Phase (line-to-neutral) voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_L",
+     "description": "Line-to-line voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Line-to-neutral voltage of a balanced star system.",
+   "assumptions": [
+    "Balanced"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "star",
+    "wye"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_cutoff",
+   "name": "RC cutoff frequency",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "f_c = 1/(2*π*R*C)",
+   "variables": [
+    {
+     "symbol": "f_c",
+     "description": "Cutoff frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "-3 dB frequency of a first-order RC filter.",
+   "assumptions": [
+    "Unloaded first-order filter"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "filter",
+    "cutoff",
+    "rc",
+    "lowpass",
+    "highpass"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rl_cutoff",
+   "name": "RL cutoff frequency",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "f_c = R/(2*π*L)",
+   "variables": [
+    {
+     "symbol": "f_c",
+     "description": "Cutoff frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    }
+   ],
+   "description": "-3 dB frequency of a first-order RL filter.",
+   "assumptions": [
+    "Unloaded first-order filter"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "filter",
+    "cutoff",
+    "rl"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "lc_resonance",
+   "name": "LC resonant frequency",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "f_0 = 1/(2*π*sqrt(L*C))",
+   "variables": [
+    {
+     "symbol": "f_0",
+     "description": "Resonant frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Resonant frequency of an ideal LC circuit.",
+   "assumptions": [
+    "Ideal (lossless) L and C"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "resonance",
+    "lc",
+    "tank"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "q_series_rlc",
+   "name": "Quality factor, series RLC",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "Q_f = 1/R*sqrt(L/C)",
+   "variables": [
+    {
+     "symbol": "Q_f",
+     "description": "Quality factor",
+     "unit": ""
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Q of a series resonant circuit.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "quality",
+    "q",
+    "resonance",
+    "series"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "q_parallel_rlc",
+   "name": "Quality factor, parallel RLC",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "Q_f = R*sqrt(C/L)",
+   "variables": [
+    {
+     "symbol": "Q_f",
+     "description": "Quality factor",
+     "unit": ""
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    }
+   ],
+   "description": "Q of a parallel resonant circuit.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "quality",
+    "q",
+    "resonance",
+    "parallel"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "bandwidth",
+   "name": "Resonance bandwidth",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "B_w = f_0/Q_f",
+   "variables": [
+    {
+     "symbol": "B_w",
+     "description": "Bandwidth",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "f_0",
+     "description": "Resonant frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "Q_f",
+     "description": "Quality factor",
+     "unit": ""
+    }
+   ],
+   "description": "-3 dB bandwidth of a resonant circuit.",
+   "assumptions": [
+    "High Q"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "bandwidth",
+    "q",
+    "resonance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_lowpass_gain",
+   "name": "RC low-pass gain",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "A_v = 1/sqrt(1 + (2*π*f*R*C)^2)",
+   "variables": [
+    {
+     "symbol": "A_v",
+     "description": "Voltage gain (ratio)",
+     "unit": ""
+    },
+    {
+     "symbol": "f",
+     "description": "Frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Magnitude of the RC low-pass transfer function.",
+   "assumptions": [
+    "Unloaded, sinusoidal"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "lowpass",
+    "gain",
+    "rc",
+    "filter"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_highpass_gain",
+   "name": "RC high-pass gain",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "A_v = 2*π*f*R*C/sqrt(1 + (2*π*f*R*C)^2)",
+   "variables": [
+    {
+     "symbol": "A_v",
+     "description": "Voltage gain (ratio)",
+     "unit": ""
+    },
+    {
+     "symbol": "f",
+     "description": "Frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Magnitude of the RC high-pass transfer function.",
+   "assumptions": [
+    "Unloaded, sinusoidal"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "highpass",
+    "gain",
+    "rc",
+    "filter"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_lowpass_phase",
+   "name": "RC low-pass phase",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "φ = -atan(2*π*f*R*C)",
+   "variables": [
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    },
+    {
+     "symbol": "f",
+     "description": "Frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Phase shift of the RC low-pass.",
+   "assumptions": [
+    "Unloaded, sinusoidal"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "lowpass",
+    "phase",
+    "rc"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "gain_db_voltage",
+   "name": "Voltage gain in dB",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "A_dB = 20*log(U_out/U_in)",
+   "variables": [
+    {
+     "symbol": "A_dB",
+     "description": "Gain in decibels",
+     "unit": ""
+    },
+    {
+     "symbol": "U_out",
+     "description": "Output voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Decibel value of a voltage ratio (log = base 10).",
+   "assumptions": [
+    "Equal impedances for power interpretation"
+   ],
+   "restrictions": [
+    "U_out/U_in > 0"
+   ],
+   "keywords": [
+    "decibel",
+    "db",
+    "gain"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "gain_db_power",
+   "name": "Power gain in dB",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "A_dB = 10*log(P_out/P_in)",
+   "variables": [
+    {
+     "symbol": "A_dB",
+     "description": "Gain in decibels",
+     "unit": ""
+    },
+    {
+     "symbol": "P_out",
+     "description": "Output power",
+     "unit": "W"
+    },
+    {
+     "symbol": "P_in",
+     "description": "Input power",
+     "unit": "W"
+    }
+   ],
+   "description": "Decibel value of a power ratio (log = base 10).",
+   "assumptions": [],
+   "restrictions": [
+    "P_out/P_in > 0"
+   ],
+   "keywords": [
+    "decibel",
+    "db",
+    "power"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "rc_rise_time",
+   "name": "RC rise time (10-90 %)",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "t_r = ln(9)*R*C",
+   "variables": [
+    {
+     "symbol": "t_r",
+     "description": "Rise time",
+     "unit": "s"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "10 % to 90 % rise time of a first-order RC step response (≈ 2.2·R·C).",
+   "assumptions": [
+    "First-order system"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "rise time",
+    "rc",
+    "step"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "char_impedance",
+   "name": "Characteristic impedance (LC)",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "Z_0 = sqrt(L/C)",
+   "variables": [
+    {
+     "symbol": "Z_0",
+     "description": "Characteristic impedance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    }
+   ],
+   "description": "Characteristic impedance of an LC network or lossless line (per-unit-length L and C).",
+   "assumptions": [
+    "Lossless"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "impedance",
+    "line",
+    "characteristic"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "damping_ratio",
+   "name": "Damping ratio, series RLC",
+   "category": "Electrical Engineering",
+   "subcategory": "Filters",
+   "formula": "ζ = R/2*sqrt(C/L)",
+   "variables": [
+    {
+     "symbol": "ζ",
+     "description": "Damping ratio",
+     "unit": ""
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    }
+   ],
+   "description": "Damping of a series RLC circuit (ζ = 1: critical damping).",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "damping",
+    "rlc",
+    "second order"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "shockley",
+   "name": "Shockley diode equation",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "I_D = I_S*(exp(U_D/(n*U_T)) - 1)",
+   "variables": [
+    {
+     "symbol": "I_D",
+     "description": "Diode / drain current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_S",
+     "description": "Saturation current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_D",
+     "description": "Diode voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "n",
+     "description": "Ideality factor",
+     "unit": ""
+    },
+    {
+     "symbol": "U_T",
+     "description": "Thermal voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Ideal diode current.",
+   "assumptions": [
+    "Ideal junction, no series resistance"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "diode",
+    "shockley",
+    "exponential"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "thermal_voltage",
+   "name": "Thermal voltage",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "U_T = k_B*T/q_e",
+   "variables": [
+    {
+     "symbol": "U_T",
+     "description": "Thermal voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "k_B",
+     "description": "Boltzmann constant (1.380649e-23 J/K)",
+     "unit": "J/K"
+    },
+    {
+     "symbol": "T",
+     "description": "Temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "q_e",
+     "description": "Elementary charge (1.602177e-19 C)",
+     "unit": "C"
+    }
+   ],
+   "description": "Thermal voltage (≈ 25.9 mV at 300 K).",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "thermal voltage",
+    "boltzmann",
+    "diode"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "diode_power",
+   "name": "Diode power dissipation",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "P_D = U_f*I_f",
+   "variables": [
+    {
+     "symbol": "P_D",
+     "description": "Diode power dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_f",
+     "description": "Forward voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_f",
+     "description": "Forward current",
+     "unit": "A"
+    }
+   ],
+   "description": "Forward conduction loss of a diode.",
+   "assumptions": [
+    "DC operation"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "diode",
+    "power",
+    "dissipation"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "zener_series_resistor",
+   "name": "Zener series resistor",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "R_v = (U_in - U_Z)/(I_Z + I_L)",
+   "variables": [
+    {
+     "symbol": "R_v",
+     "description": "Series (current-limiting) resistor",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_Z",
+     "description": "Zener voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_Z",
+     "description": "Zener current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_L",
+     "description": "Load current",
+     "unit": "A"
+    }
+   ],
+   "description": "Series resistor of a Zener shunt regulator.",
+   "assumptions": [
+    "Zener in breakdown, constant U_Z"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "zener",
+    "regulator",
+    "resistor"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "zener_current",
+   "name": "Zener current",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "I_Z = (U_in - U_Z)/R_v - I_L",
+   "variables": [
+    {
+     "symbol": "I_Z",
+     "description": "Zener current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_Z",
+     "description": "Zener voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_v",
+     "description": "Series (current-limiting) resistor",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "I_L",
+     "description": "Load current",
+     "unit": "A"
+    }
+   ],
+   "description": "Current through the Zener of a shunt regulator.",
+   "assumptions": [
+    "Zener in breakdown"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "zener",
+    "current",
+    "regulator"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "zener_power",
+   "name": "Zener power dissipation",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "P_Z = U_Z*I_Z",
+   "variables": [
+    {
+     "symbol": "P_Z",
+     "description": "Zener power dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_Z",
+     "description": "Zener voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_Z",
+     "description": "Zener current",
+     "unit": "A"
+    }
+   ],
+   "description": "Power dissipated in a Zener diode.",
+   "assumptions": [
+    "DC operation"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "zener",
+    "power",
+    "dissipation"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "bjt_gain",
+   "name": "Transistor current gain",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "I_C = β*I_B",
+   "variables": [
+    {
+     "symbol": "I_C",
+     "description": "Collector current",
+     "unit": "A"
+    },
+    {
+     "symbol": "β",
+     "description": "DC current gain",
+     "unit": ""
+    },
+    {
+     "symbol": "I_B",
+     "description": "Base current",
+     "unit": "A"
+    }
+   ],
+   "description": "Collector current in the active region.",
+   "assumptions": [
+    "Active region"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transistor",
+    "bjt",
+    "gain",
+    "beta"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "bjt_emitter",
+   "name": "Emitter current",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "I_E = I_C + I_B",
+   "variables": [
+    {
+     "symbol": "I_E",
+     "description": "Emitter current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_C",
+     "description": "Collector current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_B",
+     "description": "Base current",
+     "unit": "A"
+    }
+   ],
+   "description": "Emitter current of a bipolar transistor.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "transistor",
+    "bjt",
+    "emitter"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "bjt_power",
+   "name": "Transistor power dissipation",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "P_tot = U_CE*I_C + U_BE*I_B",
+   "variables": [
+    {
+     "symbol": "P_tot",
+     "description": "Total transistor dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_CE",
+     "description": "Collector-emitter voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_C",
+     "description": "Collector current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_BE",
+     "description": "Base-emitter voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_B",
+     "description": "Base current",
+     "unit": "A"
+    }
+   ],
+   "description": "Static dissipation of a bipolar transistor.",
+   "assumptions": [
+    "DC operation"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transistor",
+    "power",
+    "dissipation"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "mosfet_conduction",
+   "name": "MOSFET conduction loss",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "P_c = I_D^2*R_DSon",
+   "variables": [
+    {
+     "symbol": "P_c",
+     "description": "Conduction loss",
+     "unit": "W"
+    },
+    {
+     "symbol": "I_D",
+     "description": "Diode / drain current",
+     "unit": "A"
+    },
+    {
+     "symbol": "R_DSon",
+     "description": "Drain-source on-resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Conduction loss with RMS drain current.",
+   "assumptions": [
+    "R_DSon at operating temperature"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "mosfet",
+    "conduction",
+    "loss"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "mosfet_switching",
+   "name": "MOSFET switching loss (linear estimate)",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "P_sw = 1/2*U_DS*I_D*(t_r + t_f)*f_sw",
+   "variables": [
+    {
+     "symbol": "P_sw",
+     "description": "Switching loss",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_DS",
+     "description": "Drain-source voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_D",
+     "description": "Diode / drain current",
+     "unit": "A"
+    },
+    {
+     "symbol": "t_r",
+     "description": "Rise time",
+     "unit": "s"
+    },
+    {
+     "symbol": "t_f",
+     "description": "Fall time",
+     "unit": "s"
+    },
+    {
+     "symbol": "f_sw",
+     "description": "Switching frequency",
+     "unit": "Hz"
+    }
+   ],
+   "description": "Estimate of hard-switching losses.",
+   "assumptions": [
+    "Linear transitions, resistive-like estimate"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "mosfet",
+    "switching",
+    "loss"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "linear_regulator",
+   "name": "Linear regulator dissipation",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "P_reg = (U_in - U_out)*I_out",
+   "variables": [
+    {
+     "symbol": "P_reg",
+     "description": "Regulator dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_out",
+     "description": "Output voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_out",
+     "description": "Output current",
+     "unit": "A"
+    }
+   ],
+   "description": "Dissipation of a series regulator (quiescent current neglected).",
+   "assumptions": [
+    "Quiescent current neglected"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "regulator",
+    "linear",
+    "ldo",
+    "dissipation"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "buck_ratio",
+   "name": "Buck converter (ideal)",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "U_out = D*U_in",
+   "variables": [
+    {
+     "symbol": "U_out",
+     "description": "Output voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "D",
+     "description": "Duty cycle",
+     "unit": ""
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Output voltage of an ideal buck converter.",
+   "assumptions": [
+    "Continuous conduction, lossless"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "buck",
+    "converter",
+    "duty cycle"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "boost_ratio",
+   "name": "Boost converter (ideal)",
+   "category": "Electrical Engineering",
+   "subcategory": "Semiconductors",
+   "formula": "U_out = U_in/(1 - D)",
+   "variables": [
+    {
+     "symbol": "U_out",
+     "description": "Output voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "D",
+     "description": "Duty cycle",
+     "unit": ""
+    }
+   ],
+   "description": "Output voltage of an ideal boost converter.",
+   "assumptions": [
+    "Continuous conduction, lossless"
+   ],
+   "restrictions": [
+    "D < 1"
+   ],
+   "keywords": [
+    "boost",
+    "converter",
+    "duty cycle"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "thermal_resistance",
+   "name": "Thermal resistance",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "R_th_x = ΔT/P",
+   "variables": [
+    {
+     "symbol": "R_th_x",
+     "description": "Thermal resistance",
+     "unit": "K/W"
+    },
+    {
+     "symbol": "ΔT",
+     "description": "Temperature difference / rise",
+     "unit": "K"
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    }
+   ],
+   "description": "Temperature rise per dissipated power.",
+   "assumptions": [
+    "Steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "thermal",
+    "resistance",
+    "heat"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "junction_temperature",
+   "name": "Junction temperature",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "T_j = T_a + P*R_th_ja",
+   "variables": [
+    {
+     "symbol": "T_j",
+     "description": "Junction temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "T_a",
+     "description": "Ambient temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "R_th_ja",
+     "description": "Thermal resistance junction-ambient",
+     "unit": "K/W"
+    }
+   ],
+   "description": "Steady-state junction temperature.",
+   "assumptions": [
+    "Steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "junction",
+    "temperature",
+    "thermal"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "junction_temp_chain",
+   "name": "Junction temperature (heatsink chain)",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "T_j = T_a + P*(R_th_jc + R_th_cs + R_th_sa)",
+   "variables": [
+    {
+     "symbol": "T_j",
+     "description": "Junction temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "T_a",
+     "description": "Ambient temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "R_th_jc",
+     "description": "Thermal resistance junction-case",
+     "unit": "K/W"
+    },
+    {
+     "symbol": "R_th_cs",
+     "description": "Thermal resistance case-heatsink",
+     "unit": "K/W"
+    },
+    {
+     "symbol": "R_th_sa",
+     "description": "Thermal resistance heatsink-ambient",
+     "unit": "K/W"
+    }
+   ],
+   "description": "Junction temperature through case, interface and heatsink.",
+   "assumptions": [
+    "Steady state, series thermal path"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "junction",
+    "heatsink",
+    "thermal"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "max_dissipation",
+   "name": "Maximum dissipation",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "P_max = (T_j_max - T_a)/R_th_ja",
+   "variables": [
+    {
+     "symbol": "P_max",
+     "description": "Maximum power",
+     "unit": "W"
+    },
+    {
+     "symbol": "T_j_max",
+     "description": "Maximum junction temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "T_a",
+     "description": "Ambient temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "R_th_ja",
+     "description": "Thermal resistance junction-ambient",
+     "unit": "K/W"
+    }
+   ],
+   "description": "Power that reaches the maximum junction temperature.",
+   "assumptions": [
+    "Steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "dissipation",
+    "thermal",
+    "derating"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "linear_derating",
+   "name": "Linear power derating",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "P_der = P_rated*(T_j_max - T_a)/(T_j_max - T_ref)",
+   "variables": [
+    {
+     "symbol": "P_der",
+     "description": "Derated power",
+     "unit": "W"
+    },
+    {
+     "symbol": "P_rated",
+     "description": "Rated power",
+     "unit": "W"
+    },
+    {
+     "symbol": "T_j_max",
+     "description": "Maximum junction temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "T_a",
+     "description": "Ambient temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "T_ref",
+     "description": "Temperature up to which the rated power applies",
+     "unit": "K"
+    }
+   ],
+   "description": "Power limit derated linearly from T_ref to zero at T_j_max.",
+   "assumptions": [
+    "Linear derating curve (check the datasheet)"
+   ],
+   "restrictions": [
+    "T_ref ≤ T_a ≤ T_j_max"
+   ],
+   "keywords": [
+    "derating",
+    "power",
+    "temperature"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "heat_energy",
+   "name": "Heat energy",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "Q_h = m*c_p*ΔT",
+   "variables": [
+    {
+     "symbol": "Q_h",
+     "description": "Heat energy",
+     "unit": "J"
+    },
+    {
+     "symbol": "m",
+     "description": "Mass",
+     "unit": "kg"
+    },
+    {
+     "symbol": "c_p",
+     "description": "Specific heat capacity",
+     "unit": "J/(kg*K)"
+    },
+    {
+     "symbol": "ΔT",
+     "description": "Temperature difference / rise",
+     "unit": "K"
+    }
+   ],
+   "description": "Heat to warm a mass by ΔT.",
+   "assumptions": [
+    "No phase change"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "heat",
+    "energy",
+    "specific heat"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "thermal_capacity",
+   "name": "Thermal capacity",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "C_th = m*c_p",
+   "variables": [
+    {
+     "symbol": "C_th",
+     "description": "Thermal capacity",
+     "unit": "J/K"
+    },
+    {
+     "symbol": "m",
+     "description": "Mass",
+     "unit": "kg"
+    },
+    {
+     "symbol": "c_p",
+     "description": "Specific heat capacity",
+     "unit": "J/(kg*K)"
+    }
+   ],
+   "description": "Heat capacity of a body.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "thermal",
+    "capacity"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "thermal_time_constant",
+   "name": "Thermal time constant",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "τ_th = R_th_x*C_th",
+   "variables": [
+    {
+     "symbol": "τ_th",
+     "description": "Thermal time constant",
+     "unit": "s"
+    },
+    {
+     "symbol": "R_th_x",
+     "description": "Thermal resistance",
+     "unit": "K/W"
+    },
+    {
+     "symbol": "C_th",
+     "description": "Thermal capacity",
+     "unit": "J/K"
+    }
+   ],
+   "description": "Time constant of a single-body thermal model.",
+   "assumptions": [
+    "Lumped single body"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "thermal",
+    "time constant"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "thermal_rise_transient",
+   "name": "Transient temperature rise",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "ΔT = P*R_th_x*(1 - exp(-t/τ_th))",
+   "variables": [
+    {
+     "symbol": "ΔT",
+     "description": "Temperature difference / rise",
+     "unit": "K"
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "R_th_x",
+     "description": "Thermal resistance",
+     "unit": "K/W"
+    },
+    {
+     "symbol": "t",
+     "description": "Time",
+     "unit": "s"
+    },
+    {
+     "symbol": "τ_th",
+     "description": "Thermal time constant",
+     "unit": "s"
+    }
+   ],
+   "description": "Temperature rise after switching on a constant power.",
+   "assumptions": [
+    "Lumped single body, constant power"
+   ],
+   "restrictions": [
+    "t ≥ 0"
+   ],
+   "keywords": [
+    "thermal",
+    "transient",
+    "heating"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "temperature_rise",
+   "name": "Temperature rise",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "ΔT = P*R_th_x",
+   "variables": [
+    {
+     "symbol": "ΔT",
+     "description": "Temperature difference / rise",
+     "unit": "K"
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "R_th_x",
+     "description": "Thermal resistance",
+     "unit": "K/W"
+    }
+   ],
+   "description": "Steady-state temperature rise.",
+   "assumptions": [
+    "Steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "temperature rise",
+    "thermal"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "convection",
+   "name": "Convective heat transfer",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "P = h_c*A_s*ΔT",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "h_c",
+     "description": "Convection coefficient",
+     "unit": "W/(m^2*K)"
+    },
+    {
+     "symbol": "A_s",
+     "description": "Surface area",
+     "unit": "m^2"
+    },
+    {
+     "symbol": "ΔT",
+     "description": "Temperature difference / rise",
+     "unit": "K"
+    }
+   ],
+   "description": "Heat flow by convection.",
+   "assumptions": [
+    "Constant convection coefficient"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "convection",
+    "heat",
+    "cooling"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "conduction",
+   "name": "Conductive heat transfer",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "P = λ_th*A_s*ΔT/d",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "λ_th",
+     "description": "Thermal conductivity",
+     "unit": "W/(m*K)"
+    },
+    {
+     "symbol": "A_s",
+     "description": "Surface area",
+     "unit": "m^2"
+    },
+    {
+     "symbol": "ΔT",
+     "description": "Temperature difference / rise",
+     "unit": "K"
+    },
+    {
+     "symbol": "d",
+     "description": "Distance / thickness",
+     "unit": "m"
+    }
+   ],
+   "description": "Heat flow through a flat wall.",
+   "assumptions": [
+    "Steady, one-dimensional"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "conduction",
+    "heat",
+    "wall"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "radiation",
+   "name": "Radiative heat transfer",
+   "category": "Electrical Engineering",
+   "subcategory": "Thermal Calculations",
+   "formula": "P = ε_e*σ_SB*A_s*(T_s^4 - T_a^4)",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "ε_e",
+     "description": "Emissivity",
+     "unit": ""
+    },
+    {
+     "symbol": "σ_SB",
+     "description": "Stefan-Boltzmann constant (5.670374e-8 W/(m^2*K^4))",
+     "unit": "W/(m^2*K^4)"
+    },
+    {
+     "symbol": "A_s",
+     "description": "Surface area",
+     "unit": "m^2"
+    },
+    {
+     "symbol": "T_s",
+     "description": "Surface temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "T_a",
+     "description": "Ambient temperature",
+     "unit": "K"
+    }
+   ],
+   "description": "Net radiation of a surface to its surroundings.",
+   "assumptions": [
+    "Grey body, large surroundings"
+   ],
+   "restrictions": [
+    "Absolute temperatures in K"
+   ],
+   "keywords": [
+    "radiation",
+    "heat",
+    "emissivity"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "flux_density",
+   "name": "Flux density",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "B = Φ/A_c",
+   "variables": [
+    {
+     "symbol": "B",
+     "description": "Magnetic flux density",
+     "unit": "T"
+    },
+    {
+     "symbol": "Φ",
+     "description": "Magnetic flux",
+     "unit": "Wb"
+    },
+    {
+     "symbol": "A_c",
+     "description": "Core / coil cross-section",
+     "unit": "m^2"
+    }
+   ],
+   "description": "Flux per area.",
+   "assumptions": [
+    "Uniform field"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "flux density",
+    "tesla",
+    "magnetic"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "field_strength_coil",
+   "name": "Field strength of a coil",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "H = N*I/l",
+   "variables": [
+    {
+     "symbol": "H",
+     "description": "Magnetic field strength",
+     "unit": "A/m"
+    },
+    {
+     "symbol": "N",
+     "description": "Number of turns",
+     "unit": ""
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "l",
+     "description": "Length",
+     "unit": "m"
+    }
+   ],
+   "description": "Field strength along a magnetic path of length l.",
+   "assumptions": [
+    "Uniform field along the path"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "field strength",
+    "coil",
+    "magnetic"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "b_h",
+   "name": "Flux density from field strength",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "B = μ_0*μ_r*H",
+   "variables": [
+    {
+     "symbol": "B",
+     "description": "Magnetic flux density",
+     "unit": "T"
+    },
+    {
+     "symbol": "μ_0",
+     "description": "Vacuum permeability (1.2566e-6 H/m)",
+     "unit": "H/m"
+    },
+    {
+     "symbol": "μ_r",
+     "description": "Relative permeability",
+     "unit": ""
+    },
+    {
+     "symbol": "H",
+     "description": "Magnetic field strength",
+     "unit": "A/m"
+    }
+   ],
+   "description": "Constitutive relation of a linear material.",
+   "assumptions": [
+    "Linear material"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "permeability",
+    "flux density"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "mmf",
+   "name": "Magnetomotive force",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "Θ = N*I",
+   "variables": [
+    {
+     "symbol": "Θ",
+     "description": "Magnetomotive force",
+     "unit": "A"
+    },
+    {
+     "symbol": "N",
+     "description": "Number of turns",
+     "unit": ""
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    }
+   ],
+   "description": "Ampere-turns of a winding.",
+   "assumptions": [],
+   "restrictions": [],
+   "keywords": [
+    "mmf",
+    "ampere turns"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "reluctance",
+   "name": "Reluctance",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "R_m = l/(μ_0*μ_r*A_c)",
+   "variables": [
+    {
+     "symbol": "R_m",
+     "description": "Magnetic reluctance",
+     "unit": "1/H"
+    },
+    {
+     "symbol": "l",
+     "description": "Length",
+     "unit": "m"
+    },
+    {
+     "symbol": "μ_0",
+     "description": "Vacuum permeability (1.2566e-6 H/m)",
+     "unit": "H/m"
+    },
+    {
+     "symbol": "μ_r",
+     "description": "Relative permeability",
+     "unit": ""
+    },
+    {
+     "symbol": "A_c",
+     "description": "Core / coil cross-section",
+     "unit": "m^2"
+    }
+   ],
+   "description": "Reluctance of a magnetic path.",
+   "assumptions": [
+    "Uniform path, linear material"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "reluctance",
+    "magnetic circuit"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "magnetic_ohm",
+   "name": "Magnetic circuit law",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "Φ = Θ/R_m",
+   "variables": [
+    {
+     "symbol": "Φ",
+     "description": "Magnetic flux",
+     "unit": "Wb"
+    },
+    {
+     "symbol": "Θ",
+     "description": "Magnetomotive force",
+     "unit": "A"
+    },
+    {
+     "symbol": "R_m",
+     "description": "Magnetic reluctance",
+     "unit": "1/H"
+    }
+   ],
+   "description": "Flux from magnetomotive force and reluctance.",
+   "assumptions": [
+    "Linear magnetic circuit"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "magnetic circuit",
+    "flux"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "inductance_reluctance",
+   "name": "Inductance from reluctance",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "L = N^2/R_m",
+   "variables": [
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "N",
+     "description": "Number of turns",
+     "unit": ""
+    },
+    {
+     "symbol": "R_m",
+     "description": "Magnetic reluctance",
+     "unit": "1/H"
+    }
+   ],
+   "description": "Inductance of a winding on a magnetic circuit.",
+   "assumptions": [
+    "Linear magnetic circuit"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "inductance",
+    "reluctance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "air_gap_reluctance",
+   "name": "Air-gap reluctance",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "R_g = δ/(μ_0*A_c)",
+   "variables": [
+    {
+     "symbol": "R_g",
+     "description": "Air-gap reluctance",
+     "unit": "1/H"
+    },
+    {
+     "symbol": "δ",
+     "description": "Air-gap length",
+     "unit": "m"
+    },
+    {
+     "symbol": "μ_0",
+     "description": "Vacuum permeability (1.2566e-6 H/m)",
+     "unit": "H/m"
+    },
+    {
+     "symbol": "A_c",
+     "description": "Core / coil cross-section",
+     "unit": "m^2"
+    }
+   ],
+   "description": "Reluctance of an air gap.",
+   "assumptions": [
+    "No fringing"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "air gap",
+    "reluctance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "faraday",
+   "name": "Induced voltage (Faraday)",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "U_i = N*ΔΦ/Δt",
+   "variables": [
+    {
+     "symbol": "U_i",
+     "description": "Induced voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "N",
+     "description": "Number of turns",
+     "unit": ""
+    },
+    {
+     "symbol": "ΔΦ",
+     "description": "Flux change",
+     "unit": "Wb"
+    },
+    {
+     "symbol": "Δt",
+     "description": "Time interval",
+     "unit": "s"
+    }
+   ],
+   "description": "Magnitude of the voltage induced by a flux change.",
+   "assumptions": [
+    "Linear flux change"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "faraday",
+    "induction"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "field_long_wire",
+   "name": "Field around a straight wire",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "H = I/(2*π*r)",
+   "variables": [
+    {
+     "symbol": "H",
+     "description": "Magnetic field strength",
+     "unit": "A/m"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "r",
+     "description": "Distance from the conductor",
+     "unit": "m"
+    }
+   ],
+   "description": "Field strength at distance r from a long conductor.",
+   "assumptions": [
+    "Long straight conductor"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "field",
+    "wire",
+    "ampere"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "force_conductor",
+   "name": "Force on a conductor",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "F = B*I*l",
+   "variables": [
+    {
+     "symbol": "F",
+     "description": "Force",
+     "unit": "N"
+    },
+    {
+     "symbol": "B",
+     "description": "Magnetic flux density",
+     "unit": "T"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "l",
+     "description": "Length",
+     "unit": "m"
+    }
+   ],
+   "description": "Force on a current-carrying conductor perpendicular to B.",
+   "assumptions": [
+    "Perpendicular, uniform field"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "force",
+    "lorentz",
+    "conductor"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "energy_density",
+   "name": "Magnetic energy density",
+   "category": "Electrical Engineering",
+   "subcategory": "Magnetics",
+   "formula": "w = B^2/(2*μ_0*μ_r)",
+   "variables": [
+    {
+     "symbol": "w",
+     "description": "Magnetic energy density",
+     "unit": "J/m^3"
+    },
+    {
+     "symbol": "B",
+     "description": "Magnetic flux density",
+     "unit": "T"
+    },
+    {
+     "symbol": "μ_0",
+     "description": "Vacuum permeability (1.2566e-6 H/m)",
+     "unit": "H/m"
+    },
+    {
+     "symbol": "μ_r",
+     "description": "Relative permeability",
+     "unit": ""
+    }
+   ],
+   "description": "Energy per volume in a linear material.",
+   "assumptions": [
+    "Linear material"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "energy density",
+    "magnetic"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_voltage",
+   "name": "Transformer voltage ratio",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "U_2 = U_1*N_2/N_1",
+   "variables": [
+    {
+     "symbol": "U_2",
+     "description": "Voltage 2",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_1",
+     "description": "Voltage 1",
+     "unit": "V"
+    },
+    {
+     "symbol": "N_2",
+     "description": "Secondary turns",
+     "unit": ""
+    },
+    {
+     "symbol": "N_1",
+     "description": "Primary turns",
+     "unit": ""
+    }
+   ],
+   "description": "Ideal transformer voltage ratio.",
+   "assumptions": [
+    "Ideal transformer"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "turns ratio",
+    "voltage"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_current",
+   "name": "Transformer current ratio",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "I_2 = I_1*N_1/N_2",
+   "variables": [
+    {
+     "symbol": "I_2",
+     "description": "Current 2",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_1",
+     "description": "Current 1",
+     "unit": "A"
+    },
+    {
+     "symbol": "N_1",
+     "description": "Primary turns",
+     "unit": ""
+    },
+    {
+     "symbol": "N_2",
+     "description": "Secondary turns",
+     "unit": ""
+    }
+   ],
+   "description": "Ideal transformer current ratio.",
+   "assumptions": [
+    "Ideal transformer"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "turns ratio",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_capacitor_energy",
+   "name": "Stored energy of a capacitance at U_o",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "E = 1/2*C*U_o^2",
+   "variables": [
+    {
+     "symbol": "E",
+     "description": "Stored energy",
+     "unit": "J"
+    },
+    {
+     "symbol": "C",
+     "description": "Capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "U_o",
+     "description": "Maximum output voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Energy stored in a capacitance charged to the maximum output voltage. General physics only, not an ignition assessment.",
+   "assumptions": [
+    "Ideal capacitance"
+   ],
+   "restrictions": [
+    "Not a complete IEC 60079-11 assessment"
+   ],
+   "keywords": [
+    "intrinsic safety",
+    "capacitor",
+    "energy"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_inductor_energy",
+   "name": "Stored energy of an inductance at I_o",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "E = 1/2*L*I_o^2",
+   "variables": [
+    {
+     "symbol": "E",
+     "description": "Stored energy",
+     "unit": "J"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "I_o",
+     "description": "Maximum output current",
+     "unit": "A"
+    }
+   ],
+   "description": "Energy stored in an inductance carrying the maximum output current. General physics only.",
+   "assumptions": [
+    "Linear inductance"
+   ],
+   "restrictions": [
+    "Not a complete IEC 60079-11 assessment"
+   ],
+   "keywords": [
+    "intrinsic safety",
+    "inductor",
+    "energy"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_short_circuit_current",
+   "name": "Short-circuit current of a resistive source",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "I_o = U_o/R_i",
+   "variables": [
+    {
+     "symbol": "I_o",
+     "description": "Maximum output current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_o",
+     "description": "Maximum output voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_i",
+     "description": "Internal (source) resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Maximum current of a linear source with internal resistance R_i.",
+   "assumptions": [
+    "Linear (resistive) current limitation"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "intrinsic safety",
+    "current",
+    "short circuit"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_matched_power",
+   "name": "Maximum power into a matched load",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "P_o = U_o*I_o/4",
+   "variables": [
+    {
+     "symbol": "P_o",
+     "description": "Maximum output power",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_o",
+     "description": "Maximum output voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_o",
+     "description": "Maximum output current",
+     "unit": "A"
+    }
+   ],
+   "description": "Maximum power a linear resistive source delivers (load = R_i).",
+   "assumptions": [
+    "Linear (resistive) source"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "intrinsic safety",
+    "power",
+    "matching"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_resistor_power",
+   "name": "Resistor dissipation",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "P_R = U^2/R",
+   "variables": [
+    {
+     "symbol": "P_R",
+     "description": "Resistor power dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Power in a resistor at voltage U.",
+   "assumptions": [
+    "Linear resistance"
+   ],
+   "restrictions": [
+    "R ≠ 0"
+   ],
+   "keywords": [
+    "intrinsic safety",
+    "resistor",
+    "power"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_barrier_current",
+   "name": "Zener barrier output current",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "I_o = U_Z/R_v",
+   "variables": [
+    {
+     "symbol": "I_o",
+     "description": "Maximum output current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_Z",
+     "description": "Zener voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_v",
+     "description": "Series (current-limiting) resistor",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Short-circuit current of a Zener barrier limited by the series resistor (Zener voltage at the output).",
+   "assumptions": [
+    "Resistive limitation, U_Z = output voltage"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "intrinsic safety",
+    "zener barrier",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_barrier_zener_power",
+   "name": "Zener power in a barrier (open output)",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "P_Z = U_Z*(U_in - U_Z)/R_v",
+   "variables": [
+    {
+     "symbol": "P_Z",
+     "description": "Zener power dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_Z",
+     "description": "Zener voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_v",
+     "description": "Series (current-limiting) resistor",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Zener dissipation when all series-resistor current flows through the Zener.",
+   "assumptions": [
+    "Output open, Zener conducting"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "intrinsic safety",
+    "zener barrier",
+    "power"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_barrier_resistor_power",
+   "name": "Series resistor power in a barrier",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "P_R = (U_in - U_Z)^2/R_v",
+   "variables": [
+    {
+     "symbol": "P_R",
+     "description": "Resistor power dissipation",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_in",
+     "description": "Input voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_Z",
+     "description": "Zener voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_v",
+     "description": "Series (current-limiting) resistor",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Dissipation of the barrier series resistor with the Zener conducting.",
+   "assumptions": [
+    "Zener conducting"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "intrinsic safety",
+    "zener barrier",
+    "resistor"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_l_over_r",
+   "name": "L/R ratio",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "L_R = L/R",
+   "variables": [
+    {
+     "symbol": "L_R",
+     "description": "L/R ratio",
+     "unit": "H/Ω"
+    },
+    {
+     "symbol": "L",
+     "description": "Inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Ratio of inductance to resistance (time-constant form).",
+   "assumptions": [],
+   "restrictions": [
+    "R ≠ 0"
+   ],
+   "keywords": [
+    "intrinsic safety",
+    "l/r",
+    "cable"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_cable_capacitance",
+   "name": "Cable capacitance",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "C_c = c_l*l",
+   "variables": [
+    {
+     "symbol": "C_c",
+     "description": "Cable capacitance",
+     "unit": "F"
+    },
+    {
+     "symbol": "c_l",
+     "description": "Capacitance per unit length",
+     "unit": "F/m"
+    },
+    {
+     "symbol": "l",
+     "description": "Length",
+     "unit": "m"
+    }
+   ],
+   "description": "Capacitance of a cable from its per-length value.",
+   "assumptions": [
+    "Uniform cable"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "intrinsic safety",
+    "cable",
+    "capacitance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_cable_inductance",
+   "name": "Cable inductance",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "L_c = l_l*l",
+   "variables": [
+    {
+     "symbol": "L_c",
+     "description": "Cable inductance",
+     "unit": "H"
+    },
+    {
+     "symbol": "l_l",
+     "description": "Inductance per unit length",
+     "unit": "H/m"
+    },
+    {
+     "symbol": "l",
+     "description": "Length",
+     "unit": "m"
+    }
+   ],
+   "description": "Inductance of a cable from its per-length value.",
+   "assumptions": [
+    "Uniform cable"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "intrinsic safety",
+    "cable",
+    "inductance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "is_surface_temperature",
+   "name": "Surface temperature",
+   "category": "Electrical Engineering",
+   "subcategory": "Intrinsic Safety (general physics)",
+   "formula": "T_s = T_a + P*R_th_x",
+   "variables": [
+    {
+     "symbol": "T_s",
+     "description": "Surface temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "T_a",
+     "description": "Ambient temperature",
+     "unit": "K"
+    },
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "R_th_x",
+     "description": "Thermal resistance",
+     "unit": "K/W"
+    }
+   ],
+   "description": "Steady-state surface temperature of a part with thermal resistance to ambient.",
+   "assumptions": [
+    "Steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "intrinsic safety",
+    "temperature",
+    "thermal"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_turns_ratio",
+   "name": "Turns ratio",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "a = N_1/N_2",
+   "variables": [
+    {
+     "symbol": "a",
+     "description": "Turns ratio N_1/N_2",
+     "unit": ""
+    },
+    {
+     "symbol": "N_1",
+     "description": "Primary turns",
+     "unit": ""
+    },
+    {
+     "symbol": "N_2",
+     "description": "Secondary turns",
+     "unit": ""
+    }
+   ],
+   "description": "Ratio of primary to secondary turns.",
+   "assumptions": [
+    "Ideal transformer"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "turns ratio"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_impedance",
+   "name": "Impedance transformation",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "Z_1 = a^2*Z_2",
+   "variables": [
+    {
+     "symbol": "Z_1",
+     "description": "Impedance seen at the primary",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "a",
+     "description": "Turns ratio N_1/N_2",
+     "unit": ""
+    },
+    {
+     "symbol": "Z_2",
+     "description": "Load impedance at the secondary",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Load impedance as seen from the primary side.",
+   "assumptions": [
+    "Ideal transformer"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "impedance",
+    "matching",
+    "reflected"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_power_balance",
+   "name": "Ideal transformer power balance",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "U_1*I_1 = U_2*I_2",
+   "variables": [
+    {
+     "symbol": "U_1",
+     "description": "Voltage 1",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_1",
+     "description": "Current 1",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_2",
+     "description": "Voltage 2",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_2",
+     "description": "Current 2",
+     "unit": "A"
+    }
+   ],
+   "description": "Apparent power is the same on both sides of an ideal transformer.",
+   "assumptions": [
+    "Ideal transformer (no losses, no magnetising current)"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "power",
+    "balance"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_emf",
+   "name": "Transformer EMF equation",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "U_rms = sqrt(2)*π*f*N*A_c*B",
+   "variables": [
+    {
+     "symbol": "U_rms",
+     "description": "RMS voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "f",
+     "description": "Frequency",
+     "unit": "Hz"
+    },
+    {
+     "symbol": "N",
+     "description": "Number of turns",
+     "unit": ""
+    },
+    {
+     "symbol": "A_c",
+     "description": "Core / coil cross-section",
+     "unit": "m^2"
+    },
+    {
+     "symbol": "B",
+     "description": "Magnetic flux density",
+     "unit": "T"
+    }
+   ],
+   "description": "RMS voltage induced in a winding by a sinusoidal flux with peak flux density B (≈ 4.44·f·N·A·B).",
+   "assumptions": [
+    "Sinusoidal flux",
+    "B is the peak flux density"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "emf",
+    "4.44",
+    "flux density",
+    "winding"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_rated_current",
+   "name": "Rated current (single-phase)",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "I_n = S_n/U_n",
+   "variables": [
+    {
+     "symbol": "I_n",
+     "description": "Rated current",
+     "unit": "A"
+    },
+    {
+     "symbol": "S_n",
+     "description": "Rated apparent power",
+     "unit": "VA"
+    },
+    {
+     "symbol": "U_n",
+     "description": "Rated voltage",
+     "unit": "V"
+    }
+   ],
+   "description": "Rated current of a single-phase transformer winding.",
+   "assumptions": [
+    "Single-phase"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "rated",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_short_circuit_current",
+   "name": "Short-circuit current from u_k",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "I_k = I_n/u_k",
+   "variables": [
+    {
+     "symbol": "I_k",
+     "description": "Short-circuit current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_n",
+     "description": "Rated current",
+     "unit": "A"
+    },
+    {
+     "symbol": "u_k",
+     "description": "Relative short-circuit voltage (per unit)",
+     "unit": ""
+    }
+   ],
+   "description": "Steady-state short-circuit current with an infinitely strong supply.",
+   "assumptions": [
+    "Supply impedance neglected",
+    "u_k as per-unit value (e.g. 0.06)"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "short circuit",
+    "uk"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "transformer_efficiency",
+   "name": "Transformer efficiency",
+   "category": "Electrical Engineering",
+   "subcategory": "Transformers",
+   "formula": "η = P_out/(P_out + P_Fe + P_Cu)",
+   "variables": [
+    {
+     "symbol": "η",
+     "description": "Efficiency",
+     "unit": ""
+    },
+    {
+     "symbol": "P_out",
+     "description": "Output power",
+     "unit": "W"
+    },
+    {
+     "symbol": "P_Fe",
+     "description": "Iron (core) loss",
+     "unit": "W"
+    },
+    {
+     "symbol": "P_Cu",
+     "description": "Copper (winding) loss",
+     "unit": "W"
+    }
+   ],
+   "description": "Efficiency from output power, iron and copper losses.",
+   "assumptions": [
+    "Steady state"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "transformer",
+    "efficiency",
+    "losses"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "three_phase_power_star",
+   "name": "Three-phase power from phase values",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "P = 3*U_ph*I_ph*cos(φ)",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "U_ph",
+     "description": "Phase (line-to-neutral) voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_ph",
+     "description": "Phase (branch) current",
+     "unit": "A"
+    },
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    }
+   ],
+   "description": "Active power of a balanced three-phase load from phase voltage and current.",
+   "assumptions": [
+    "Balanced, sinusoidal"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "power",
+    "phase"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "three_phase_reactive",
+   "name": "Three-phase reactive power",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "Q_r = sqrt(3)*U_L*I_Line*sin(φ)",
+   "variables": [
+    {
+     "symbol": "Q_r",
+     "description": "Reactive power",
+     "unit": "VAR"
+    },
+    {
+     "symbol": "U_L",
+     "description": "Line-to-line voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_Line",
+     "description": "Line current",
+     "unit": "A"
+    },
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    }
+   ],
+   "description": "Reactive power of a balanced three-phase load.",
+   "assumptions": [
+    "Balanced, sinusoidal"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "reactive",
+    "power"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "delta_line_current",
+   "name": "Delta line current",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "I_Line = sqrt(3)*I_ph",
+   "variables": [
+    {
+     "symbol": "I_Line",
+     "description": "Line current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I_ph",
+     "description": "Phase (branch) current",
+     "unit": "A"
+    }
+   ],
+   "description": "Line current of a balanced delta connection.",
+   "assumptions": [
+    "Balanced"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "delta",
+    "current"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "star_delta_balanced",
+   "name": "Balanced delta-to-star conversion",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "R_Y = R_D/3",
+   "variables": [
+    {
+     "symbol": "R_Y",
+     "description": "Star branch resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_D",
+     "description": "Delta branch resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Equivalent star resistance of a balanced delta.",
+   "assumptions": [
+    "Balanced (equal branches)"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "star",
+    "delta",
+    "wye",
+    "conversion"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "delta_to_star",
+   "name": "Delta-to-star conversion",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "R_a = R_ab*R_ca/(R_ab + R_bc + R_ca)",
+   "variables": [
+    {
+     "symbol": "R_a",
+     "description": "Star resistance at terminal a",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_ab",
+     "description": "Delta resistance between a and b",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_ca",
+     "description": "Delta resistance between c and a",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_bc",
+     "description": "Delta resistance between b and c",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Star resistance at terminal a equivalent to a delta network.",
+   "assumptions": [
+    "Linear resistances"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "star",
+    "delta",
+    "wye",
+    "conversion",
+    "network"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "three_phase_line_drop",
+   "name": "Three-phase voltage drop",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "ΔU = sqrt(3)*I_Line*(R*cos(φ) + X*sin(φ))",
+   "variables": [
+    {
+     "symbol": "ΔU",
+     "description": "Voltage difference / drop",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_Line",
+     "description": "Line current",
+     "unit": "A"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "φ",
+     "description": "Phase angle",
+     "unit": "°"
+    },
+    {
+     "symbol": "X",
+     "description": "Line reactance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Approximate line-to-line voltage drop of a short three-phase line.",
+   "assumptions": [
+    "Short line, balanced load",
+    "R and X per conductor"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "voltage drop",
+    "cable"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "three_phase_line_loss",
+   "name": "Three-phase line loss",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "P_loss = 3*I_Line^2*R",
+   "variables": [
+    {
+     "symbol": "P_loss",
+     "description": "Line loss",
+     "unit": "W"
+    },
+    {
+     "symbol": "I_Line",
+     "description": "Line current",
+     "unit": "A"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Copper loss in the three conductors of a balanced line.",
+   "assumptions": [
+    "Balanced load",
+    "R per conductor"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "loss",
+    "cable"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "two_wattmeter",
+   "name": "Two-wattmeter method",
+   "category": "Electrical Engineering",
+   "subcategory": "Three-Phase Systems",
+   "formula": "P = P_1 + P_2",
+   "variables": [
+    {
+     "symbol": "P",
+     "description": "Power",
+     "unit": "W"
+    },
+    {
+     "symbol": "P_1",
+     "description": "Wattmeter 1 reading",
+     "unit": "W"
+    },
+    {
+     "symbol": "P_2",
+     "description": "Wattmeter 2 reading",
+     "unit": "W"
+    }
+   ],
+   "description": "Total active power of a three-wire three-phase system from two wattmeters.",
+   "assumptions": [
+    "Three-wire system"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "three-phase",
+    "wattmeter",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ammeter_shunt",
+   "name": "Ammeter shunt",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "R_sh = R_mi*I_m/(I - I_m)",
+   "variables": [
+    {
+     "symbol": "R_sh",
+     "description": "Shunt resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_mi",
+     "description": "Meter internal resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "I_m",
+     "description": "Meter full-scale current",
+     "unit": "A"
+    },
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    }
+   ],
+   "description": "Shunt that extends a meter with full-scale current I_m to the range I.",
+   "assumptions": [
+    "Ideal meter resistance R_mi"
+   ],
+   "restrictions": [
+    "I > I_m"
+   ],
+   "keywords": [
+    "shunt",
+    "ammeter",
+    "range",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "voltmeter_multiplier",
+   "name": "Voltmeter series resistor",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "R_v = U/I_m - R_mi",
+   "variables": [
+    {
+     "symbol": "R_v",
+     "description": "Series (current-limiting) resistor",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "I_m",
+     "description": "Meter full-scale current",
+     "unit": "A"
+    },
+    {
+     "symbol": "R_mi",
+     "description": "Meter internal resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Series resistor that extends a meter to the voltage range U.",
+   "assumptions": [],
+   "restrictions": [
+    "U ≥ I_m·R_mi"
+   ],
+   "keywords": [
+    "multiplier",
+    "voltmeter",
+    "range",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "shunt_current",
+   "name": "Current from shunt voltage",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "I = U_sh/R_sh",
+   "variables": [
+    {
+     "symbol": "I",
+     "description": "Current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U_sh",
+     "description": "Voltage across the shunt",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_sh",
+     "description": "Shunt resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Current measured with a shunt resistor.",
+   "assumptions": [
+    "Shunt resistance known"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "shunt",
+    "current",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "voltmeter_loading",
+   "name": "Voltmeter loading",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "U_m = U*R_V/(R_V + R_i)",
+   "variables": [
+    {
+     "symbol": "U_m",
+     "description": "Measured (indicated) voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R_V",
+     "description": "Voltmeter input resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_i",
+     "description": "Internal (source) resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Voltage indicated by a voltmeter with input resistance R_V on a source with internal resistance R_i.",
+   "assumptions": [
+    "Resistive source"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "voltmeter",
+    "loading",
+    "error",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "ammeter_burden",
+   "name": "Ammeter insertion",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "I_m2 = U/(R + R_A)",
+   "variables": [
+    {
+     "symbol": "I_m2",
+     "description": "Indicated current",
+     "unit": "A"
+    },
+    {
+     "symbol": "U",
+     "description": "Voltage",
+     "unit": "V"
+    },
+    {
+     "symbol": "R",
+     "description": "Resistance",
+     "unit": "Ω"
+    },
+    {
+     "symbol": "R_A",
+     "description": "Ammeter resistance",
+     "unit": "Ω"
+    }
+   ],
+   "description": "Current indicated when an ammeter with resistance R_A is inserted into a circuit U, R.",
+   "assumptions": [
+    "Resistive circuit"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "ammeter",
+    "burden",
+    "insertion",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "relative_error",
+   "name": "Relative measurement error",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "e_r = (x_m - x_t)/x_t",
+   "variables": [
+    {
+     "symbol": "e_r",
+     "description": "Relative error",
+     "unit": ""
+    },
+    {
+     "symbol": "x_m",
+     "description": "Measured value",
+     "unit": ""
+    },
+    {
+     "symbol": "x_t",
+     "description": "True (reference) value",
+     "unit": ""
+    }
+   ],
+   "description": "Relative error of a measured value.",
+   "assumptions": [],
+   "restrictions": [
+    "x_t ≠ 0"
+   ],
+   "keywords": [
+    "error",
+    "accuracy",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "class_uncertainty",
+   "name": "Uncertainty from accuracy class",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "Δx = g_c/100*x_fs",
+   "variables": [
+    {
+     "symbol": "Δx",
+     "description": "Absolute measurement uncertainty",
+     "unit": ""
+    },
+    {
+     "symbol": "g_c",
+     "description": "Accuracy class (percent of full scale)",
+     "unit": ""
+    },
+    {
+     "symbol": "x_fs",
+     "description": "Full-scale value",
+     "unit": ""
+    }
+   ],
+   "description": "Maximum error of an instrument whose class is given in percent of full scale.",
+   "assumptions": [
+    "Class refers to the full-scale value"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "accuracy class",
+    "uncertainty",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  },
+  {
+   "id": "adc_resolution",
+   "name": "ADC resolution",
+   "category": "Electrical Engineering",
+   "subcategory": "Electrical Measurements",
+   "formula": "U_LSB = U_ref/2^n_b",
+   "variables": [
+    {
+     "symbol": "U_LSB",
+     "description": "Voltage of one step (LSB)",
+     "unit": "V"
+    },
+    {
+     "symbol": "U_ref",
+     "description": "Reference voltage (full scale)",
+     "unit": "V"
+    },
+    {
+     "symbol": "n_b",
+     "description": "Number of bits",
+     "unit": ""
+    }
+   ],
+   "description": "Voltage of one step of an ideal n-bit converter.",
+   "assumptions": [
+    "Ideal converter"
+   ],
+   "restrictions": [],
+   "keywords": [
+    "adc",
+    "resolution",
+    "lsb",
+    "measurement"
+   ],
+   "reference": "General physics / textbook relationship"
+  }
+ ]
+}

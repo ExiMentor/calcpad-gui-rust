@@ -28,12 +28,22 @@ pub struct Editor {
     sel: (usize, usize),
     pending_sel: Option<(usize, usize)>,
     pending_scroll: bool,
+    /// Last pointer position during a drag selection (kept when the pointer
+    /// briefly leaves the window).
+    drag_pos: Option<Pos2>,
     focus_request: bool,
     completion: Completion,
     /// Set for one frame when the user (or a helper) changed the text.
     pub changed: bool,
     pub has_focus: bool,
+    /// Wrap long lines at the editor's width (otherwise scroll sideways).
+    pub wrap: bool,
     pub vocabulary: Vec<String>,
+    /// Names of the worksheet's global variables (Variables panel, BOM,
+    /// tolerance limits), kept up to date by the tab; offered by completion.
+    pub global_names: Vec<String>,
+    /// Revision of the globals `global_names` was taken from.
+    pub global_names_rev: Option<u64>,
     /// Highlighted search match (char range), visible even when unfocused.
     pub mark: Option<(usize, usize)>,
 }
@@ -83,8 +93,9 @@ pub fn completion_items(prefix: &str, vocabulary: &[String], text_above: &str) -
         .filter(|i| seen.insert(i.to_lowercase()))
         .collect();
     let p = prefix.to_lowercase();
-    // A complete existing name must not reopen completion (I_spark / I_spark_permitted).
-    if unique.iter().any(|i| i.to_lowercase() == p) {
+    // A complete name with nothing longer to offer closes completion; when
+    // longer names exist (R_1 → R_1_min, R_1_max) they are offered with it.
+    if unique.iter().any(|i| i.to_lowercase() == p) && !unique.iter().any(|i| i.to_lowercase().starts_with(&p) && i.to_lowercase() != p) {
         return Vec::new();
     }
     let mut starts: Vec<String> = unique.iter().filter(|i| i.to_lowercase().starts_with(&p)).cloned().collect();
@@ -132,11 +143,15 @@ impl Editor {
             sel: (0, 0),
             pending_sel: None,
             pending_scroll: false,
+            drag_pos: None,
+            wrap: true,
             focus_request: true,
             completion: Completion::default(),
             changed: false,
             has_focus: false,
             vocabulary: crate::data::AUTOCOMPLETE_ITEMS.iter().map(|s| s.to_string()).collect(),
+            global_names: Vec::new(),
+            global_names_rev: None,
             mark: None,
         }
     }
@@ -165,6 +180,14 @@ impl Editor {
         self.text[..b].matches('\n').count()
     }
 
+    /// Char range (start, end before the line break) of the cursor's line.
+    pub fn current_line_chars(&self) -> (usize, usize) {
+        let b = char_to_byte(&self.text, self.cursor());
+        let start_b = self.text[..b].rfind('\n').map_or(0, |p| p + 1);
+        let end_b = self.text[b..].find('\n').map_or(self.text.len(), |p| b + p);
+        (byte_to_char(&self.text, start_b), byte_to_char(&self.text, end_b))
+    }
+
     pub fn line_count(&self) -> usize {
         self.text.matches('\n').count() + 1
     }
@@ -182,6 +205,20 @@ impl Editor {
     }
 
     /// Put the cursor at the start of a 0-based line.
+    /// Insert `text` as a new line after 0-based `line` and put the cursor on it.
+    pub fn insert_line_after(&mut self, line: usize, text: &str) {
+        let mut ci = 0usize;
+        for (n, l) in self.text.split_inclusive('\n').enumerate() {
+            ci += l.trim_end_matches('\n').chars().count();
+            if n == line {
+                break;
+            }
+            ci += 1;
+        }
+        self.replace_range(ci, ci, &format!("\n{text}"));
+        self.focus();
+    }
+
     pub fn goto_line(&mut self, line: usize) {
         let mut ci = 0usize;
         for (n, l) in self.text.split_inclusive('\n').enumerate() {
@@ -244,8 +281,9 @@ impl Editor {
             self.completion.visible = false;
             return;
         }
-        let mut items = completion_items(&prefix, &self.vocabulary, &self.text[..b]);
-        items.truncate(12);
+        let vocabulary: Vec<String> = self.vocabulary.iter().chain(self.global_names.iter()).cloned().collect();
+        let mut items = completion_items(&prefix, &vocabulary, &self.text[..b]);
+        items.truncate(200);
         if items.is_empty() {
             self.completion.visible = false;
             return;
@@ -266,6 +304,60 @@ impl Editor {
         }
         self.replace_range(c - prefix_len, c, &item);
         self.completion.visible = false;
+    }
+
+    /// Auto-scroll while a mouse selection is dragged to or past the top or
+    /// bottom edge of the visible editor area.
+    ///
+    /// The selection anchor stays where the drag started; only the moving end
+    /// follows, placed on the line at the edge of what is visible after the
+    /// scroll (at the pointer's x), so what the person sees selected is what
+    /// is selected. Scrolling stops as soon as the button is released or the
+    /// pointer is back inside the area.
+    fn autoscroll_selection(&mut self, ui: &mut egui::Ui, output: &egui::text_edit::TextEditOutput, font_px: f32) {
+        let ctx = ui.ctx().clone();
+        let (down, pos, dt) = ctx.input(|i| (i.pointer.primary_down(), i.pointer.latest_pos(), i.stable_dt));
+        if !(down && ctx.is_being_dragged(self.id)) {
+            self.drag_pos = None;
+            return;
+        }
+        if pos.is_some() {
+            self.drag_pos = pos;
+        }
+        let Some(pointer) = self.drag_pos else { return };
+        let visible = ui.clip_rect();
+        let Some(dir) = autoscroll_overshoot(pointer.y, visible.min.y, visible.max.y) else { return };
+        let line_h = (font_px * 1.25).max(8.0);
+        let delta = dir.signum() * autoscroll_speed(dir.abs(), line_h) * dt.clamp(0.001, 1.0 / 30.0);
+
+        // Content outside the document can't be scrolled to.
+        let rect = output.response.rect;
+        let delta = if delta > 0.0 { delta.min((rect.max.y - visible.max.y).max(0.0)) } else { delta.max((rect.min.y - visible.min.y).min(0.0)) };
+
+        // Replace the text field's own "keep the cursor visible" scroll (it
+        // would jump to the pointer) with a steady scroll by `delta`.
+        ui.scroll_to_rect_animation(visible.shrink(2.0), None, egui::style::ScrollAnimation::none());
+        if delta != 0.0 {
+            ui.scroll_with_delta_animation(Vec2::new(0.0, -delta), egui::style::ScrollAnimation::none());
+        }
+
+        // Move the selection's free end to the last (first) line that is
+        // completely visible after the scroll, clear of the text margin, so
+        // releasing the button causes no further scroll.
+        let row_h = output.galley.rows.first().map_or(line_h, |r| r.size.y).max(1.0);
+        let edge_y = if dir > 0.0 { visible.max.y + delta - row_h - 8.0 } else { visible.min.y + delta + row_h + 8.0 };
+        let x = pointer.x.clamp(visible.min.x, visible.max.x);
+        let gpos = output.galley_pos;
+        let primary = output.galley.cursor_from_pos(Vec2::new(x - gpos.x, edge_y - gpos.y));
+        if let Some(mut state) = egui::TextEdit::load_state(&ctx, self.id) {
+            if let Some(mut range) = state.cursor.char_range() {
+                range.primary = primary;
+                state.cursor.set_char_range(Some(range));
+                state.store(&ctx, self.id);
+                self.sel = (range.primary.index, range.secondary.index);
+            }
+        }
+        ctx.request_repaint();
     }
 
     /// Draw the editor. Returns true when the text changed this frame.
@@ -299,6 +391,18 @@ impl Editor {
             self.accept_completion();
         }
 
+        // Enter keeps the indentation of the current line (one level deeper
+        // after #if, #for, #while, #repeat, #def …).
+        if focused && ui.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter)) {
+            self.completion.visible = false;
+            let c = self.selection().0;
+            let b = char_to_byte(&self.text, c);
+            let line_start = self.text[..b].rfind('\n').map_or(0, |p| p + 1);
+            let indent = indent_after(&self.text[line_start..b]);
+            self.insert_at_cursor(&format!("\n{indent}"));
+            self.pending_scroll = true;
+        }
+
         if let Some((a, b)) = self.pending_sel.take() {
             let mut state = egui::TextEdit::load_state(&ctx, self.id).unwrap_or_default();
             state.cursor.set_char_range(Some(CCursorRange::two(CCursor::new(a), CCursor::new(b))));
@@ -316,6 +420,7 @@ impl Editor {
         let bg_idx = ui.painter().add(Shape::Noop);
         let hl_cache = &mut self.hl_cache;
         let font_l = font.clone();
+        let wrap = self.wrap;
         let mut layouter = |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap_width: f32| {
             let text = buf.as_str();
             let h = hash_str(text);
@@ -327,7 +432,7 @@ impl Editor {
                     r
                 }
             };
-            let job = highlight::layout_job(text, &runs, font_l.clone(), &colors, wrap_width);
+            let job = highlight::layout_job(text, &runs, font_l.clone(), &colors, if wrap { wrap_width } else { f32::INFINITY });
             ui.fonts_mut(|f| f.layout_job(job))
         };
         let avail = ui.available_size();
@@ -362,6 +467,8 @@ impl Editor {
             self.completion.visible = false;
         }
 
+        self.autoscroll_selection(ui, &output, font.size);
+
         // Background, current line and gutter.
         let rect = output.response.rect;
         let galley = &output.galley;
@@ -375,11 +482,22 @@ impl Editor {
         ];
         let cursor_rect = galley.pos_from_cursor(CCursor::new(self.cursor())).translate(gpos.to_vec2());
         if highlight_current_line {
-            let line_rect = Rect::from_min_max(
-                Pos2::new(rect.min.x + gutter - 6.0, cursor_rect.min.y),
-                Pos2::new(rect.max.x, cursor_rect.max.y),
-            );
+            // The whole logical line, also when it is wrapped over several rows.
+            let (ls, le) = self.current_line_chars();
+            let top = galley.pos_from_cursor(CCursor::new(ls)).translate(gpos.to_vec2()).min.y.min(cursor_rect.min.y);
+            let bottom = galley.pos_from_cursor(CCursor::new(le)).translate(gpos.to_vec2()).max.y.max(cursor_rect.max.y);
+            let line_rect = Rect::from_min_max(Pos2::new(rect.min.x + gutter - 6.0, top), Pos2::new(rect.max.x, bottom));
             shapes.push(Shape::rect_filled(line_rect, 0.0, colors.current_line));
+        }
+        if let Some((a, b)) = matching_brackets(&self.text, self.cursor()) {
+            let c = if dark { Color32::from_rgba_unmultiplied(0x80, 0xb0, 0xff, 70) } else { Color32::from_rgba_unmultiplied(0x30, 0x80, 0xff, 60) };
+            for i in [a, b] {
+                let r1 = galley.pos_from_cursor(CCursor::new(i)).translate(gpos.to_vec2());
+                let r2 = galley.pos_from_cursor(CCursor::new(i + 1)).translate(gpos.to_vec2());
+                if (r1.min.y - r2.min.y).abs() < 1.0 {
+                    shapes.push(Shape::rect_filled(Rect::from_min_max(r1.min, Pos2::new(r2.max.x, r1.max.y)), 2.0, c));
+                }
+            }
         }
         if let Some((a, b)) = self.mark {
             let ra = galley.pos_from_cursor(CCursor::new(a)).translate(gpos.to_vec2());
@@ -398,20 +516,20 @@ impl Editor {
         let num_color = colors.gutter_fg;
         let cur_color = colors.plain;
         let cur_line = self.cursor_line();
-        let mut line_no = 0usize;
-        let mut starts_line = true;
-        for row in &galley.rows {
+        // Line numbers come from the text itself: a visual row gets a number
+        // only when the character before its first character is a line break,
+        // so a wrapped line keeps exactly one number however many rows it takes.
+        let counts: Vec<usize> = galley.rows.iter().map(|r| r.char_count_including_newline()).collect();
+        let numbers = row_line_numbers(&self.text, &counts);
+        for (row, number) in galley.rows.iter().zip(numbers) {
+            let Some(line_no) = number else { continue };
             let y = gpos.y + row.pos.y;
-            if starts_line {
-                if y + row.size.y >= clip.min.y && y <= clip.max.y {
-                    let color = if line_no == cur_line { cur_color } else { num_color };
-                    let g = painter.layout_no_wrap(format!("{}", line_no + 1), font.clone(), color);
-                    let x = rect.min.x + gutter - 12.0 - g.size().x;
-                    painter.galley(Pos2::new(x, y + (row.size.y - g.size().y) / 2.0), g, color);
-                }
-                line_no += 1;
+            if y + row.size.y >= clip.min.y && y <= clip.max.y {
+                let color = if line_no == cur_line { cur_color } else { num_color };
+                let g = painter.layout_no_wrap(format!("{}", line_no + 1), font.clone(), color);
+                let x = rect.min.x + gutter - 12.0 - g.size().x;
+                painter.galley(Pos2::new(x, y + (row.size.y - g.size().y) / 2.0), g, color);
             }
-            starts_line = row.ends_with_newline;
         }
         let _ = Stroke::NONE;
 
@@ -431,6 +549,7 @@ impl Editor {
                 .show(&ctx, |ui| {
                     egui::Frame::popup(ui.style()).show(ui, |ui| {
                         ui.set_min_width(160.0);
+                        egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
                         for (i, item) in self.completion.items.iter().enumerate() {
                             let selected = i == self.completion.index;
                             let r = ui.add(egui::Button::selectable(selected, egui::RichText::new(item).font(font.clone())).sense(Sense::click()));
@@ -441,6 +560,7 @@ impl Editor {
                                 clicked = Some(i);
                             }
                         }
+                        });
                         ui.label(egui::RichText::new("Tab accept · Esc close").small().weak());
                     });
                 });
@@ -453,9 +573,181 @@ impl Editor {
     }
 }
 
+/// Indentation for a new line after `line` (the text before the cursor):
+/// the same leading whitespace, plus four spaces after a block opener.
+pub fn indent_after(line: &str) -> String {
+    let lead: String = line.chars().take_while(|c| *c == ' ' || *c == '\t').collect();
+    let t = line.trim().to_ascii_lowercase();
+    let opener = ["#if ", "#else if ", "#for ", "#while ", "#repeat"].iter().any(|k| t.starts_with(k))
+        || t == "#else"
+        || t == "#repeat"
+        || (t.starts_with("#def ") && !t.contains('='));
+    if opener {
+        format!("{lead}    ")
+    } else {
+        lead
+    }
+}
+
+/// The bracket pair next to the cursor (char indices), if the character
+/// before or at the cursor is a bracket with a partner on the same nesting level.
+pub fn matching_brackets(text: &str, cursor: usize) -> Option<(usize, usize)> {
+    let chars: Vec<char> = text.chars().collect();
+    let pair = |c: char| match c {
+        '(' => Some((')', true)),
+        '[' => Some((']', true)),
+        '{' => Some(('}', true)),
+        ')' => Some(('(', false)),
+        ']' => Some(('[', false)),
+        '}' => Some(('{', false)),
+        _ => None,
+    };
+    let at = [cursor.checked_sub(1), Some(cursor)].into_iter().flatten().find(|&i| chars.get(i).is_some_and(|c| pair(*c).is_some()))?;
+    let open = chars[at];
+    let (close, forward) = pair(open)?;
+    let mut depth = 0i32;
+    if forward {
+        for (i, &c) in chars.iter().enumerate().skip(at) {
+            if c == open {
+                depth += 1;
+            } else if c == close {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((at, i));
+                }
+            }
+        }
+    } else {
+        for i in (0..=at).rev() {
+            let c = chars[i];
+            if c == open {
+                depth += 1;
+            } else if c == close {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((i, at));
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Line number (0-based) of every visual row that starts a logical line,
+/// `None` for continuation rows of a wrapped line. `row_chars` is the number
+/// of characters of each row including its line break.
+pub fn row_line_numbers(text: &str, row_chars: &[usize]) -> Vec<Option<usize>> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = Vec::with_capacity(row_chars.len());
+    let mut at = 0usize;
+    let mut line = 0usize;
+    for (i, &n) in row_chars.iter().enumerate() {
+        let starts = i == 0 || (at > 0 && chars.get(at - 1) == Some(&'\n'));
+        if starts {
+            if i > 0 {
+                line += 1;
+            }
+            out.push(Some(line));
+        } else {
+            out.push(None);
+        }
+        at += n;
+    }
+    out
+}
+
+/// Band at the inside of the top and bottom edge where dragging already
+/// scrolls (points), so it also works when the window touches the screen edge.
+pub const AUTOSCROLL_EDGE: f32 = 6.0;
+
+/// How far the pointer is into the auto-scroll zone: negative above the top
+/// edge, positive below the bottom edge, `None` when it is inside the area.
+pub fn autoscroll_overshoot(y: f32, top: f32, bottom: f32) -> Option<f32> {
+    if bottom - top < 4.0 * AUTOSCROLL_EDGE {
+        return None;
+    }
+    if y >= bottom - AUTOSCROLL_EDGE {
+        Some(y - (bottom - AUTOSCROLL_EDGE) + 1.0)
+    } else if y <= top + AUTOSCROLL_EDGE {
+        Some(y - (top + AUTOSCROLL_EDGE) - 1.0)
+    } else {
+        None
+    }
+}
+
+/// Auto-scroll speed in points per second: about 10 lines/s at the edge,
+/// faster the farther the pointer is outside, at most 80 lines/s.
+pub fn autoscroll_speed(distance: f32, line_h: f32) -> f32 {
+    let lines_per_s = (10.0 + distance.max(0.0) / 4.0).min(80.0);
+    lines_per_s * line_h
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wrapped_lines_get_one_number() {
+        // "aaaa bbbb\n" wrapped into two rows, an empty line, a line in one row, a last empty row.
+        let text = "aaaa bbbb\n\ncc\n";
+        let rows = [5, 5, 1, 3, 0];
+        assert_eq!(row_line_numbers(text, &rows), vec![Some(0), None, Some(1), Some(2), Some(3)]);
+        // Windows line endings: the \r stays on its row, the number follows the \n.
+        let text = "ab\r\ncdef\r\n";
+        assert_eq!(row_line_numbers(text, &[4, 2, 4, 0]), vec![Some(0), Some(1), None, Some(2)]);
+        // A line wrapped into many rows keeps one number.
+        let long = format!("{}\nx", "w ".repeat(50));
+        let mut rows = vec![10; 10];
+        rows[9] = 11;
+        rows.push(1);
+        let n = row_line_numbers(&long, &rows);
+        assert_eq!(n.iter().filter(|x| x.is_some()).count(), 2);
+        assert_eq!(n[10], Some(1));
+    }
+
+    #[test]
+    fn indentation() {
+        assert_eq!(indent_after("    x = 1"), "    ");
+        assert_eq!(indent_after("#if a > b"), "    ");
+        assert_eq!(indent_after("    #for i = 1 : 3"), "        ");
+        assert_eq!(indent_after("#else"), "    ");
+        assert_eq!(indent_after("#def f$ = 1"), "");
+        assert_eq!(indent_after("#def block$"), "    ");
+        assert_eq!(indent_after("\t#end if"), "\t");
+    }
+
+    #[test]
+    fn bracket_pairs() {
+        let t = "f(x; (a + b)) = [1; 2]";
+        assert_eq!(matching_brackets(t, 2), Some((1, 12)), "after the opening bracket");
+        assert_eq!(matching_brackets(t, 12), Some((5, 11)));
+        assert_eq!(matching_brackets(t, 13), Some((1, 12)));
+        assert_eq!(matching_brackets(t, 16), Some((16, 21)));
+        assert_eq!(matching_brackets("x = 1", 2), None);
+        assert_eq!(matching_brackets("((a)", 1), None);
+    }
+
+    #[test]
+    fn autoscroll_zone() {
+        // Area from y=100 to y=500.
+        assert_eq!(autoscroll_overshoot(300.0, 100.0, 500.0), None);
+        assert_eq!(autoscroll_overshoot(110.0, 100.0, 500.0), None);
+        assert!(autoscroll_overshoot(498.0, 100.0, 500.0).unwrap() > 0.0, "at the bottom edge");
+        assert!(autoscroll_overshoot(700.0, 100.0, 500.0).unwrap() > 0.0, "below the area");
+        assert!(autoscroll_overshoot(101.0, 100.0, 500.0).unwrap() < 0.0, "at the top edge");
+        assert!(autoscroll_overshoot(-50.0, 100.0, 500.0).unwrap() < 0.0, "above the area");
+        // Too small an area never auto-scrolls.
+        assert_eq!(autoscroll_overshoot(0.0, 0.0, 10.0), None);
+    }
+
+    #[test]
+    fn autoscroll_gets_faster_but_stays_bounded() {
+        let near = autoscroll_speed(1.0, 20.0);
+        let far = autoscroll_speed(150.0, 20.0);
+        assert!(near >= 200.0 && near < 260.0, "{near}");
+        assert!(far > 2.0 * near);
+        assert_eq!(autoscroll_speed(10_000.0, 20.0), 80.0 * 20.0);
+    }
 
     #[test]
     fn find_wraps_case_insensitive() {
@@ -472,7 +764,12 @@ mod tests {
         assert_eq!(completion_items("sq", &vocab, ""), vec!["sqrt(".to_string()]);
         // Existing full name closes completion.
         let above = "I_spark = 1\nI_spark_permitted = 2\n";
-        assert!(completion_items("I_spark", &vocab, above).is_empty());
+        assert_eq!(completion_items("I_spark", &vocab, above), vec!["I_spark".to_string(), "I_spark_permitted".to_string()]);
+        assert!(completion_items("I_spark_permitted", &vocab, above).is_empty());
+        // Global variables (from the Variables panel) are offered like worksheet names.
+        let globals: Vec<String> = ["R_1", "R_1_min", "R_1_max", "R_2", "R_2_min", "R_2_max"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(completion_items("R_", &globals, "").len(), 6);
+        assert_eq!(completion_items("R_1", &globals, ""), vec!["R_1".to_string(), "R_1_max".to_string(), "R_1_min".to_string()]);
         assert_eq!(completion_items("I_sp", &vocab, above), vec!["I_spark".to_string(), "I_spark_permitted".to_string()]);
     }
 }

@@ -36,6 +36,25 @@ pub struct Settings {
     pub split_ratio: f32,
     pub syntax_light: String,
     pub syntax_dark: String,
+    /// Wrap long editor lines at the window edge.
+    pub word_wrap: bool,
+    /// Outline panel (headings and variables) next to the editor.
+    pub outline_visible: bool,
+    /// Variables panel (global variables, BOM import) under the worksheet.
+    pub variables_visible: bool,
+    pub variables_height: f32,
+    // ---- calculation switches (as in Calcpad)
+    pub calc_complex: bool,
+    /// 0 = degrees, 1 = radians, 2 = grades.
+    pub calc_angle: i64,
+    pub calc_substitute: bool,
+    // ---- report export / print layout
+    pub report_header: String,
+    pub report_footer: String,
+    pub report_page_size: String,
+    pub report_landscape: bool,
+    pub report_margin_mm: f32,
+    pub report_page_numbers: bool,
     /// Keys this version does not know, kept as-is.
     pub extra: Map<String, Value>,
 }
@@ -63,6 +82,19 @@ impl Default for Settings {
             split_ratio: 0.48,
             syntax_light: "Calcpad Classic".into(),
             syntax_dark: "Calcpad Classic Dark".into(),
+            word_wrap: true,
+            outline_visible: false,
+            variables_visible: false,
+            variables_height: 240.0,
+            calc_complex: false,
+            calc_angle: 0,
+            calc_substitute: true,
+            report_header: "{title}".into(),
+            report_footer: "{date}".into(),
+            report_page_size: "A4".into(),
+            report_landscape: false,
+            report_margin_mm: 18.0,
+            report_page_numbers: true,
             extra: Map::new(),
         }
     }
@@ -96,7 +128,10 @@ fn lenient_f32(v: &Value) -> Option<f32> {
 const KNOWN: &[&str] = &[
     "recent", "dark_preview", "auto_refresh", "last_dir", "schema", "decimal_comma", "decimal_places",
     "keyboard_favorites", "keyboard_visible", "cli_path", "engine_external", "editor_zoom", "preview_zoom",
-    "keep_small_values", "follow_cursor", "split_ratio", "syntax_light", "syntax_dark",
+    "keep_small_values", "follow_cursor", "split_ratio", "syntax_light", "syntax_dark", "word_wrap",
+    "outline_visible", "report_header", "report_footer", "report_page_size", "report_landscape",
+    "report_margin_mm", "report_page_numbers", "calc_complex", "calc_angle", "calc_substitute",
+    "variables_visible", "variables_height",
 ];
 
 impl Settings {
@@ -141,6 +176,23 @@ impl Settings {
                         s.syntax_dark = t.to_string();
                     }
                 }
+                "word_wrap" => s.word_wrap = lenient_bool(v).unwrap_or(true),
+                "outline_visible" => s.outline_visible = lenient_bool(v).unwrap_or(false),
+                "report_header" => s.report_header = v.as_str().map(String::from).unwrap_or(s.report_header),
+                "report_footer" => s.report_footer = v.as_str().map(String::from).unwrap_or(s.report_footer),
+                "report_page_size" => {
+                    if let Some(p) = v.as_str().filter(|p| crate::report::PAGE_SIZES.contains(p)) {
+                        s.report_page_size = p.to_string();
+                    }
+                }
+                "report_landscape" => s.report_landscape = lenient_bool(v).unwrap_or(false),
+                "report_margin_mm" => s.report_margin_mm = lenient_f32(v).unwrap_or(18.0).clamp(5.0, 50.0),
+                "report_page_numbers" => s.report_page_numbers = lenient_bool(v).unwrap_or(true),
+                "calc_complex" => s.calc_complex = lenient_bool(v).unwrap_or(false),
+                "calc_angle" => s.calc_angle = lenient_int(v).unwrap_or(0).clamp(0, 2),
+                "calc_substitute" => s.calc_substitute = lenient_bool(v).unwrap_or(true),
+                "variables_visible" => s.variables_visible = lenient_bool(v).unwrap_or(false),
+                "variables_height" => s.variables_height = lenient_f32(v).unwrap_or(240.0).clamp(80.0, 2000.0),
                 _ => {
                     s.extra.insert(k.clone(), v.clone());
                 }
@@ -175,12 +227,43 @@ impl Settings {
             ("split_ratio", json!(round2(self.split_ratio))),
             ("syntax_light", json!(self.syntax_light)),
             ("syntax_dark", json!(self.syntax_dark)),
+            ("word_wrap", json!(self.word_wrap)),
+            ("outline_visible", json!(self.outline_visible)),
+            ("report_header", json!(self.report_header)),
+            ("report_footer", json!(self.report_footer)),
+            ("report_page_size", json!(self.report_page_size)),
+            ("report_landscape", json!(self.report_landscape)),
+            ("report_margin_mm", json!(round2(self.report_margin_mm))),
+            ("report_page_numbers", json!(self.report_page_numbers)),
+            ("calc_complex", json!(self.calc_complex)),
+            ("calc_angle", json!(self.calc_angle)),
+            ("calc_substitute", json!(self.calc_substitute)),
+            ("variables_visible", json!(self.variables_visible)),
+            ("variables_height", json!(round2(self.variables_height))),
         ];
         debug_assert_eq!(pairs.len(), KNOWN.len());
         for (k, v) in pairs {
             map.insert(k.to_string(), v);
         }
         serde_json::to_string_pretty(&Value::Object(map)).unwrap_or_else(|_| "{}".into())
+    }
+
+    pub fn calc_options(&self) -> crate::calc::CalcOptions {
+        crate::calc::CalcOptions { complex: self.calc_complex, angle: self.calc_angle.clamp(0, 2) as u8, no_substitute: !self.calc_substitute }
+    }
+
+    /// Report layout for a document called `title` (file `file_name`).
+    pub fn report_options(&self, title: &str, file_name: &str) -> crate::report::ReportOptions {
+        crate::report::ReportOptions {
+            title: title.to_string(),
+            header: self.report_header.clone(),
+            footer: self.report_footer.clone(),
+            page_size: self.report_page_size.clone(),
+            landscape: self.report_landscape,
+            margin_mm: self.report_margin_mm,
+            page_numbers: self.report_page_numbers,
+            file_name: file_name.to_string(),
+        }
     }
 
     /// External engine path, only when the advanced option is switched on.
@@ -234,12 +317,27 @@ pub fn clean_favorites(v: &Value) -> Vec<Favorite> {
     out
 }
 
-/// Settings file location: `<config dir>/calcpad-gui/settings.json`.
+/// Settings file location: `<config dir>/calcpad-gui/settings.json` (the
+/// folder keeps its old name, so settings of earlier versions stay).
+///
+/// Portable mode: when a folder named `data` is next to the program (the
+/// portable Windows ZIP ships one), settings and own formulas live there
+/// instead. Delete that folder to use the normal location again.
 pub fn settings_path() -> PathBuf {
     if let Some(p) = std::env::var_os("CALCPAD_GUI_CONFIG") {
         return PathBuf::from(p);
     }
+    if let Some(dir) = portable_dir() {
+        return dir.join("settings.json");
+    }
     dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("calcpad-gui").join("settings.json")
+}
+
+/// `<program folder>/data` when it exists (portable mode).
+pub fn portable_dir() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
+    let dir = exe.parent()?.join("data");
+    dir.is_dir().then_some(dir)
 }
 
 pub fn load(path: &Path) -> Settings {

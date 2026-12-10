@@ -19,6 +19,18 @@ pub struct Doc {
     pub calc_due: Option<Instant>,
     pub last_calc_ms: Option<u128>,
     pub had_result: bool,
+    /// Input form mode: source protected, only `?` fields editable.
+    pub form_mode: bool,
+    /// Global input variables of this worksheet (saved with it) and their
+    /// state at the last save.
+    pub globals: crate::globals::Globals,
+    pub saved_globals: crate::globals::Globals,
+    /// Values of the globals from the latest calculation (engine output).
+    pub global_values: std::collections::HashMap<String, String>,
+    /// A global changed after the latest calculation: shown values are outdated.
+    pub globals_outdated: bool,
+    /// Counts every change of `globals` (cheap change detection for views).
+    pub globals_rev: u64,
 }
 
 fn fmt_thousands(n: usize) -> String {
@@ -47,6 +59,12 @@ impl Doc {
             calc_due: None,
             last_calc_ms: None,
             had_result: false,
+            form_mode: false,
+            globals: Default::default(),
+            saved_globals: Default::default(),
+            global_values: Default::default(),
+            globals_outdated: false,
+            globals_rev: 0,
         }
     }
 
@@ -65,7 +83,7 @@ impl Doc {
     }
 
     pub fn update_dirty(&mut self) {
-        self.dirty = self.editor.text != self.saved_text;
+        self.dirty = self.editor.text != self.saved_text || self.globals != self.saved_globals;
     }
 
     pub fn doc_dir(&self) -> Option<PathBuf> {
@@ -97,6 +115,8 @@ impl Doc {
             decimal_places: settings.decimal_places,
             decimal_comma: settings.decimal_comma,
             keep_small_values: settings.keep_small_values,
+            base_dir: self.doc_dir(),
+            inputs: crate::calc::Inputs::new(settings.calc_options(), &self.globals),
         });
         "Calculating...".into()
     }
@@ -109,6 +129,10 @@ impl Doc {
             self.last_calc_ms = Some(resp.millis);
             match resp.outcome {
                 Outcome::Html(html) => {
+                    self.global_values = resp.global_values;
+                    self.preview.symbolic = resp.symbolic;
+                    self.globals_rev += 1;
+                    self.globals_outdated = false;
                     let dir = self.doc_dir();
                     self.preview.set_html(&html, &resp.text, 0, dir);
                     status = Some(format!("OK - {} bytes of output, {} ms.", fmt_thousands(resp.bytes), resp.millis));
@@ -120,5 +144,23 @@ impl Doc {
             }
         }
         status
+    }
+}
+
+impl Doc {
+    /// The worksheet as it is written to its file: text plus global variables.
+    pub fn file_text(&self) -> String {
+        crate::globals::join_document(&self.editor.text, &self.globals)
+    }
+
+    /// Replace the global variables (one undoable unit for the caller) and
+    /// mark results as outdated.
+    pub fn set_globals(&mut self, g: crate::globals::Globals) {
+        if g != self.globals {
+            self.globals = g;
+            self.globals_rev += 1;
+            self.globals_outdated = true;
+            self.update_dirty();
+        }
     }
 }

@@ -23,15 +23,24 @@ pub struct Preview {
     generation: u64,
     images: ImageCache,
     last_scrolled_line: Option<usize>,
+    /// Line to show once now and once more after the next result arrives (Ctrl+Enter).
+    reveal: Option<usize>,
+    reveal_after_update: Option<usize>,
+    /// Symbolic results per 0-based source line (for "Insert into worksheet").
+    pub symbolic: std::collections::BTreeMap<usize, Vec<String>>,
+    /// Collapsible report sections the reader opened (kept across recalculations).
+    open_folds: std::collections::HashSet<u64>,
 }
 
 pub struct PreviewOutput {
     /// 0-based editor line to jump to.
     pub jump_to_line: Option<usize>,
-    /// Ctrl+wheel zoom steps (+1 / -1).
+    /// Ctrl+wheel zoom steps (5 % each, + in / - out).
     pub zoom_steps: i32,
     /// Text copied by the context menu.
     pub copied: Option<String>,
+    /// Insert this CalcPad text as a new line after this 0-based line.
+    pub insert_after: Option<(usize, String)>,
 }
 
 impl Preview {
@@ -43,6 +52,51 @@ impl Preview {
         self.base_dir = base_dir;
         self.generation += 1;
         self.layout_key = None;
+        if let Some(l) = self.reveal_after_update.take() {
+            self.reveal = Some(l);
+        }
+    }
+
+    /// Scroll the report to the block of editor line `line` (0-based), now and
+    /// again when the calculation that is running delivers its result.
+    pub fn reveal_line(&mut self, line: usize) {
+        self.reveal = Some(line);
+        self.reveal_after_update = Some(line);
+    }
+
+    /// The report as plain text: one line per paragraph, heading or table row.
+    pub fn plain_text(&self) -> String {
+        fn walk(nodes: &[dom::Node], out: &mut String) {
+            const BLOCK: &[&str] = &["p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "li", "pre", "br", "table", "ul", "ol", "blockquote"];
+            for n in nodes {
+                match n {
+                    dom::Node::Text(t) => out.push_str(&t.replace(['\u{2002}', '\u{200a}', '\u{2009}', '\u{a0}'], " ")),
+                    dom::Node::Element(e) if e.tag == "td" || e.tag == "th" => {
+                        walk(&e.children, out);
+                        out.push('\t');
+                    }
+                    dom::Node::Element(e) => {
+                        let block = BLOCK.contains(&e.tag.as_str());
+                        if block && !out.is_empty() && !out.ends_with('\n') {
+                            out.push('\n');
+                        }
+                        walk(&e.children, out);
+                        if block && !out.ends_with('\n') {
+                            out.push('\n');
+                        }
+                    }
+                    dom::Node::Svg(_) => out.push_str("[drawing]\n"),
+                }
+            }
+        }
+        let mut out = String::new();
+        walk(&self.nodes, &mut out);
+        let lines: Vec<String> = out.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect();
+        let mut text = lines.join("\n");
+        while text.contains("\n\n\n") {
+            text = text.replace("\n\n\n", "\n\n");
+        }
+        text.trim().to_string()
     }
 
     /// Show a plain message (errors, hints).
@@ -73,6 +127,7 @@ impl Preview {
         }
         self.images.begin_layout();
         let mut lay = Layouter::new(ctx, palette, BASE_SIZE * zoom, &mut self.images, self.base_dir.clone());
+        lay.open_folds = self.open_folds.clone();
         let mut doc = lay.layout_document(&self.nodes, width);
         self.images.end_layout();
         let sigs: Vec<_> = doc.blocks.iter().map(|b| b.signature.clone()).collect();
@@ -83,6 +138,23 @@ impl Preview {
         // Only the first block of a run mapped to the same line shows the number.
         self.doc = Some(doc);
         self.layout_key = Some(key);
+        // Views that read the laid-out report (Variables panel) catch up next frame.
+        ctx.request_repaint();
+    }
+
+    /// Changes whenever a new report is shown.
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    /// Generation of the report that is laid out (what `line_text` reads).
+    pub fn laid_out_generation(&self) -> Option<u64> {
+        self.layout_key.map(|k| k.0)
+    }
+
+    /// Report text of the first block calculated from source line `line`.
+    pub fn line_text(&self, line: usize) -> Option<String> {
+        self.doc.as_ref()?.blocks.iter().find(|b| b.source_line == Some(line)).map(|b| b.plain_text.clone())
     }
 
     /// Rectangle (document coordinates) of the first block mapped to `line`.
@@ -106,18 +178,13 @@ impl Preview {
         follow_cursor: bool,
     ) -> PreviewOutput {
         let palette = if dark { Palette::dark() } else { Palette::light() };
-        let mut out = PreviewOutput { jump_to_line: None, zoom_steps: 0, copied: None };
+        let mut out = PreviewOutput { jump_to_line: None, zoom_steps: 0, copied: None, insert_after: None };
         let rect = ui.available_rect_before_wrap();
         ui.painter().rect_filled(rect, 0.0, palette.background);
 
         // Ctrl+wheel zooms the report.
         if ui.rect_contains_pointer(rect) {
-            let zd = ui.input(|i| i.zoom_delta());
-            if zd > 1.001 {
-                out.zoom_steps = 1;
-            } else if zd < 0.999 {
-                out.zoom_steps = -1;
-            }
+            out.zoom_steps = crate::zoom::wheel_steps(ui, ui.id().with("preview-wheel-zoom"));
         }
 
         let gutter = 3.4 * BASE_SIZE * zoom.max(0.7);
@@ -125,14 +192,20 @@ impl Preview {
         let content_w = (rect.width() - gutter - 2.0 * margin).max(120.0);
         self.relayout(ui.ctx(), content_w, zoom, palette, dark);
 
-        let scroll_target = match (follow_cursor, cursor_line) {
-            (true, Some(l)) if self.last_scrolled_line != Some(l) => {
-                self.last_scrolled_line = Some(l);
-                self.block_rect_for_line(l, gutter + margin)
+        let scroll_target = if let Some(l) = self.reveal.take() {
+            self.last_scrolled_line = Some(l);
+            self.block_rect_for_line(l, gutter + margin)
+        } else {
+            match (follow_cursor, cursor_line) {
+                (true, Some(l)) if self.last_scrolled_line != Some(l) => {
+                    self.last_scrolled_line = Some(l);
+                    self.block_rect_for_line(l, gutter + margin)
+                }
+                _ => None,
             }
-            _ => None,
         };
 
+        let mut toggled_fold: Option<u64> = None;
         let doc = self.doc.as_ref().expect("layout");
         let highlight_line = cursor_line;
         egui::ScrollArea::both()
@@ -194,7 +267,8 @@ impl Preview {
 
                 // Hover cursor over clickable things.
                 if let Some(h) = hover {
-                    let over_link = gutter_hits.iter().any(|(r, _)| r.contains(h))
+                    let over_fold = doc.blocks.iter().any(|b| b.fold.is_some() && Rect::from_min_size(Pos2::new(origin.x, origin.y + b.y), Vec2::new(b.w, b.h)).contains(h));
+                    let over_link = over_fold || gutter_hits.iter().any(|(r, _)| r.contains(h))
                         || doc.blocks.iter().any(|b| {
                             b.links.iter().any(|(r, _)| r.translate(Vec2::new(origin.x, origin.y + b.y)).contains(h))
                         });
@@ -205,7 +279,10 @@ impl Preview {
 
                 if response.clicked() {
                     if let Some(p) = response.interact_pointer_pos() {
-                        if let Some((_, l)) = gutter_hits.iter().find(|(r, _)| r.contains(p)) {
+                        let fold = clicked_block.and_then(|i| doc.blocks.get(i)).and_then(|b| b.fold);
+                        if let Some(key) = fold {
+                            toggled_fold = Some(key);
+                        } else if let Some((_, l)) = gutter_hits.iter().find(|(r, _)| r.contains(p)) {
                             out.jump_to_line = Some(*l);
                         } else {
                             for b in &doc.blocks {
@@ -231,6 +308,19 @@ impl Preview {
                 response.context_menu(|ui| {
                     let block = ctx_block.and_then(|i| doc.blocks.get(i));
                     if let Some(b) = block {
+                        if let Some(sym) = b.source_line.and_then(|l| self.symbolic.get(&l).map(|v| (l, v))) {
+                            for t in sym.1 {
+                                if ui.button(format!("Insert into worksheet:  {t}")).on_hover_text("Adds it as a normal (numerical) line below the directive").clicked() {
+                                    out.insert_after = Some((sym.0, t.clone()));
+                                    ui.close();
+                                }
+                                if ui.button(format!("Copy:  {t}")).clicked() {
+                                    out.copied = Some(t.clone());
+                                    ui.close();
+                                }
+                            }
+                            ui.separator();
+                        }
                         if ui.button("Copy this result").clicked() {
                             out.copied = Some(b.plain_text.trim().replace('\u{a0}', " "));
                             ui.close();
@@ -249,7 +339,30 @@ impl Preview {
                     }
                 });
             });
+        if let Some(key) = toggled_fold {
+            if !self.open_folds.remove(&key) {
+                self.open_folds.insert(key);
+            }
+            self.layout_key = None;
+            ui.ctx().request_repaint();
+        }
         let _ = Color32::TRANSPARENT;
         out
+    }
+}
+
+/// Paint a small HTML fragment (e.g. a formula `<span class="eq">…</span>`)
+/// with the report renderer, so it looks like the calculation report.
+pub fn html_snippet(ui: &mut egui::Ui, html: &str, images: &mut ImageCache) {
+    let palette = if ui.visuals().dark_mode { Palette::dark() } else { Palette::light() };
+    let nodes = dom::parse(&format!("<p>{html}</p>"));
+    let width = ui.available_width().max(100.0);
+    let doc = Layouter::new(ui.ctx(), palette, BASE_SIZE, images, None).layout_document(&nodes, width);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(doc.width.max(1.0), doc.height.max(1.0)), Sense::hover());
+    let painter = ui.painter_at(rect.expand(4.0));
+    for b in &doc.blocks {
+        for s in &b.shapes {
+            painter.add(s.to_shape(Pos2::new(rect.min.x, rect.min.y + b.y)));
+        }
     }
 }

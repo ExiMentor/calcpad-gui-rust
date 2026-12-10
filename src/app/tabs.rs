@@ -21,6 +21,7 @@ enum TabEvent {
     ToNewWindow(u64),
     Status(String),
     Copy(String),
+    ImportBom(u64),
 }
 
 struct Viewer<'a> {
@@ -68,9 +69,42 @@ impl TabViewer for Viewer<'_> {
         let Some(doc) = (if is_active { Some(&mut *self.active) } else { self.others.iter_mut().find(|d| d.id == id) }) else {
             return;
         };
+        if settings.variables_visible {
+            let mut acts = Vec::new();
+            let auto = settings.auto_refresh;
+            let max_h = (ui.available_height() * 0.8).max(120.0);
+            let r = egui::TopBottomPanel::bottom(egui::Id::new(("variables-panel", id)))
+                .resizable(true)
+                .default_height(settings.variables_height.min(max_h))
+                .height_range(90.0..=max_h)
+                .frame(egui::Frame::new().fill(ui.visuals().panel_fill).inner_margin(egui::Margin::symmetric(8, 4)))
+                .show_inside(ui, |ui| super::variables::panel(ui, doc, auto, &mut acts));
+            settings.variables_height = r.response.rect.height();
+            for a in acts {
+                match a {
+                    super::variables::PanelAction::ImportBom => events.push(TabEvent::ImportBom(id)),
+                    super::variables::PanelAction::Status(m) => events.push(TabEvent::Status(m)),
+                }
+            }
+        }
+        if settings.outline_visible {
+            let mut jump = None;
+            egui::SidePanel::left(egui::Id::new(("outline-panel", id)))
+                .resizable(true)
+                .default_width(230.0)
+                .width_range(140.0..=420.0)
+                .show_inside(ui, |ui| {
+                    let preview = &doc.preview;
+                    jump = crate::outline::ui(ui, &doc.editor.text, egui::Id::new(("outline", id)), |l| preview.line_text(l));
+                });
+            if let Some(l) = jump {
+                doc.editor.goto_line(l);
+                doc.editor.focus();
+                doc.preview.reveal_line(l);
+            }
+        }
         let full = ui.available_rect_before_wrap();
         let editor_w = (full.width() * settings.split_ratio).clamp(160.0, (full.width() - 160.0).max(170.0));
-
         egui::SidePanel::left(egui::Id::new(("editor-panel", id)))
             .resizable(true)
             .default_width(editor_w)
@@ -78,14 +112,33 @@ impl TabViewer for Viewer<'_> {
             .frame(egui::Frame::new())
             .show_inside(ui, |ui| {
                 if ui.rect_contains_pointer(ui.max_rect()) {
-                    let zd = ui.input(|i| i.zoom_delta());
-                    if !(0.999..=1.001).contains(&zd) {
-                        let step = if zd > 1.0 { 0.1 } else { -0.1 };
-                        settings.editor_zoom = (settings.editor_zoom + step).clamp(0.7, 2.2);
+                    let steps = crate::zoom::wheel_steps(ui, egui::Id::new(("editor-wheel-zoom", id)));
+                    if steps != 0 {
+                        settings.editor_zoom = crate::zoom::apply(settings.editor_zoom, steps);
                         events.push(TabEvent::Status(format!("Editor zoom: {}%", (settings.editor_zoom * 100.0).round())));
                     }
                 }
-                egui::ScrollArea::vertical().id_salt(("editor-scroll", id)).auto_shrink([false, false]).show(ui, |ui| {
+                if doc.form_mode {
+                    ui.painter().rect_filled(ui.max_rect(), 0.0, ui.visuals().window_fill);
+                    let size = (crate::editor::EDITOR_BASE_PX * settings.editor_zoom).round();
+                    if let Some(new_text) = crate::form::ui(ui, &doc.editor.text, egui::Id::new(("input-form", id)), size) {
+                        let n = doc.editor.text.chars().count();
+                        doc.editor.replace_range(0, n, &new_text);
+                        doc.update_dirty();
+                        doc.schedule(DEBOUNCE);
+                    }
+                    return;
+                }
+                doc.editor.wrap = settings.word_wrap;
+                // Completion knows the global variables (also after imports, renames, deletes, opening).
+                if doc.editor.global_names_rev != Some(doc.globals_rev) {
+                    let mut names: Vec<String> = doc.globals.names().into_iter().collect();
+                    names.sort();
+                    doc.editor.global_names = names;
+                    doc.editor.global_names_rev = Some(doc.globals_rev);
+                }
+                let scroll = if settings.word_wrap { egui::ScrollArea::vertical() } else { egui::ScrollArea::both() };
+                scroll.id_salt(("editor-scroll", id, settings.word_wrap)).auto_shrink([false, false]).show(ui, |ui| {
                     if doc.editor.ui(ui, settings.editor_zoom, &colors, true) {
                         doc.editor.mark = None;
                         doc.update_dirty();
@@ -123,7 +176,7 @@ impl TabViewer for Viewer<'_> {
             }
             let out = doc.preview.ui(ui, settings.preview_zoom, settings.dark_preview, cursor_line, follow);
             if out.zoom_steps != 0 {
-                settings.preview_zoom = (settings.preview_zoom + 0.1 * out.zoom_steps as f32).clamp(0.7, 2.2);
+                settings.preview_zoom = crate::zoom::apply(settings.preview_zoom, out.zoom_steps);
                 events.push(TabEvent::Status(format!("Report zoom: {}%", (settings.preview_zoom * 100.0).round())));
             }
             if let Some(l) = out.jump_to_line {
@@ -131,6 +184,13 @@ impl TabViewer for Viewer<'_> {
             }
             if let Some(t) = out.copied {
                 events.push(TabEvent::Copy(t));
+            }
+            if let Some((line, t)) = out.insert_after {
+                doc.editor.insert_line_after(line, &t);
+                doc.update_dirty();
+                if settings.auto_refresh {
+                    doc.schedule(DEBOUNCE);
+                }
             }
         });
         self.events.extend(events);
@@ -387,6 +447,7 @@ impl App {
                     self.new_tab();
                 }
                 TabEvent::Closed(id) => self.close_tab(id),
+                TabEvent::ImportBom(id) => self.request_bom_import(ctx, id),
                 TabEvent::CloseRequested(id) => {
                     self.activate(id);
                     self.modal = Modal::Unsaved(After::CloseTab(id));

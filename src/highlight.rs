@@ -132,7 +132,7 @@ static UNIT: LazyLock<FancyRegex> = LazyLock::new(|| {
 static OP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\|\||[+\-*/^=<>≤≥≠%∑∏√·×]").unwrap());
 static BRACKET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[()\[\]{}]").unwrap());
 static KEYWORD: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?mi)^\s*#(?:if|else|end\s+if|for|repeat|loop|break|include|hide|show|pre|post)\b").unwrap()
+    Regex::new(r"(?mi)^\s*#(?:if|else|end\s+if|for|repeat|loop|break|include|hide|show|pre|post|solve|simplify|expand|factor|substitute|algebra|end\s+algebra)\b").unwrap()
 });
 
 /// Classify every byte of `text`; returns (byte range, class) runs.

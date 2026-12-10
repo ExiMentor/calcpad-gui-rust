@@ -1,8 +1,10 @@
 //! HTML / PDF / Word export and the "quick Word export" workflow.
+//! HTML and PDF are made from the stand-alone report of [`crate::report`].
 
-use crate::calc::engine_source;
+use crate::calc::{engine_source_with, Inputs};
 use crate::domain::{docx, numbers};
 use crate::engine::{self, Engine, Format};
+use crate::report;
 use std::fs::OpenOptions;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -17,39 +19,90 @@ pub fn move_file(from: &Path, to: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// Export the worksheet to `target` in the given format.
-pub fn export(engine: &Engine, text: &str, places: i64, comma: bool, format: Format, target: &Path) -> Result<(), String> {
-    let source = engine_source(text, places);
-    let out = engine::run(engine, &source, format, false).map_err(|e| {
-        let msg = e.to_string();
-        if format == Format::Pdf && msg.contains("PDF export is not currently available") {
-            "PDF export is not available with this version of the CalcpadCE engine.\n\
-             Use Export ▾ → Open report in browser and print to PDF from there,\n\
-             or export a Word document."
-                .to_string()
-        } else if msg.contains("wkhtmltopdf") {
-            "PDF export needs the program wkhtmltopdf, which Calcpad uses to print PDFs.\n\
-             Install it (Debian/Ubuntu/Mint: sudo apt install wkhtmltopdf) and try again,\n\
-             or use Export ▾ → Open report in browser and print to PDF from there."
-                .to_string()
+/// The finished report as one stand-alone HTML page (styles, plots and
+/// images embedded; print layout from `opts`). Missing image files are named
+/// in the second value.
+#[allow(clippy::too_many_arguments)]
+pub fn report_html(
+    engine: &Engine,
+    text: &str,
+    places: i64,
+    comma: bool,
+    base_dir: Option<&Path>,
+    opts: &report::ReportOptions,
+    inputs: &Inputs,
+) -> Result<(String, Vec<String>), String> {
+    let source = engine_source_with(text, places, &inputs.options);
+    let out = engine::run_with(engine, &source, Format::Html, false, base_dir, &inputs.globals).map_err(|e| e.to_string())?;
+    let (mut html, _) = crate::calc::extract_global_values(&out.read_string().map_err(|e| e.to_string())?);
+    if !inputs.problems.is_empty() {
+        let at = html.find("<body").and_then(|i| html[i..].find('>').map(|j| i + j + 1)).unwrap_or(0);
+        html.insert_str(at, &crate::calc::problems_html(&inputs.problems));
+    }
+    if html.trim().is_empty() {
+        return Err("Calcpad did not produce a report.".into());
+    }
+    html = crate::calc::fix_error_lines(&html, inputs.options.prefix_lines());
+    if comma {
+        html = numbers::apply_decimal_comma_html(&html);
+    }
+    Ok(report::standalone(&html, base_dir, opts))
+}
+
+/// Export the worksheet to `target` in the given format. Returns a note for
+/// the status bar (for example images that could not be embedded).
+#[allow(clippy::too_many_arguments)]
+pub fn export(
+    engine: &Engine,
+    text: &str,
+    places: i64,
+    comma: bool,
+    format: Format,
+    target: &Path,
+    base_dir: Option<&Path>,
+    opts: &report::ReportOptions,
+    inputs: &Inputs,
+) -> Result<String, String> {
+    let note = |missing: &[String]| {
+        if missing.is_empty() {
+            String::new()
         } else {
-            msg
+            format!(" (image not found: {})", missing.join(", "))
         }
-    })?;
-    if std::fs::metadata(&out.path).map(|m| m.len() == 0).unwrap_or(true) {
-        return Err(format!("Calcpad did not produce a {} file.", format.ext().to_uppercase()));
-    }
+    };
     match format {
+        Format::Html => {
+            let (html, missing) = report_html(engine, text, places, comma, base_dir, opts, inputs)?;
+            write_new(target, html.as_bytes())?;
+            Ok(note(&missing))
+        }
+        Format::Pdf => {
+            let printer = report::find_pdf_printer().ok_or_else(|| report::NO_PDF_PRINTER.to_string())?;
+            let (html, missing) = report_html(engine, text, places, comma, base_dir, opts, inputs)?;
+            report::html_to_pdf(&html, target, &printer)?;
+            Ok(note(&missing))
+        }
         Format::Docx => {
+            let source = engine_source_with(text, places, &inputs.options);
+            let out = engine::run_with(engine, &source, format, false, base_dir, &inputs.globals).map_err(|e| e.to_string())?;
+            if std::fs::metadata(&out.path).map(|m| m.len() == 0).unwrap_or(true) {
+                return Err("Calcpad did not produce a DOCX file.".into());
+            }
             docx::postprocess_docx(&out.path, comma).map_err(|e| format!("Word post-processing failed: {e}"))?;
+            move_file(&out.path, target).map_err(|e| format!("Move failed: {e}"))?;
+            Ok(String::new())
         }
-        Format::Html if comma => {
-            let html = out.read_string().map_err(|e| e.to_string())?;
-            std::fs::write(&out.path, numbers::apply_decimal_comma_html(&html)).map_err(|e| e.to_string())?;
-        }
-        _ => {}
     }
-    move_file(&out.path, target).map_err(|e| format!("Move failed: {e}"))
+}
+
+/// Write a file via a temporary file next to it (no half-written exports).
+pub fn write_new(target: &Path, bytes: &[u8]) -> Result<(), String> {
+    let tmp = target.with_extension("partial");
+    std::fs::write(&tmp, bytes).map_err(|e| format!("Cannot write {}: {e}", target.display()))?;
+    std::fs::rename(&tmp, target).map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        format!("Cannot write {}: {e}", target.display())
+    })
 }
 
 /// Folder for quick Word exports: `<Documents>/Calcpad Exports`.
@@ -83,10 +136,10 @@ pub fn reserve_quick_docx(folder: &Path) -> io::Result<PathBuf> {
 }
 
 /// Quick Word export: reserve, export, post-process. Removes the reservation on failure.
-pub fn quick_docx(engine: &Engine, text: &str, places: i64, comma: bool) -> Result<PathBuf, String> {
+pub fn quick_docx(engine: &Engine, text: &str, places: i64, comma: bool, base_dir: Option<&Path>, inputs: &Inputs) -> Result<PathBuf, String> {
     let target = reserve_quick_docx(&quick_export_dir()).map_err(|e| format!("Cannot prepare Word export: {e}"))?;
-    match export(engine, text, places, comma, Format::Docx, &target) {
-        Ok(()) => Ok(target),
+    match export(engine, text, places, comma, Format::Docx, &target, base_dir, &report::ReportOptions::default(), inputs) {
+        Ok(_) => Ok(target),
         Err(e) => {
             let _ = std::fs::remove_file(&target);
             Err(e)

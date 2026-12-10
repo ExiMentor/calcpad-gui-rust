@@ -203,6 +203,9 @@ pub struct Block {
     pub source_line: Option<usize>,
     pub plain_text: String,
     pub heading: bool,
+    /// Title of a collapsible section (`<div class="fold">`): clicking it
+    /// opens or closes the section with this key.
+    pub fold: Option<u64>,
 }
 
 pub struct Document {
@@ -245,6 +248,8 @@ pub struct Layouter<'a> {
     pub base_size: f32,
     pub images: &'a mut ImageCache,
     pub base_dir: Option<PathBuf>,
+    /// Keys of collapsible sections the reader opened.
+    pub open_folds: std::collections::HashSet<u64>,
     metrics: HashMap<(&'static str, u32), (f32, f32, f32)>,
 }
 
@@ -252,7 +257,7 @@ const P_SPACING: f32 = 0.45;
 
 impl<'a> Layouter<'a> {
     pub fn new(ctx: &'a egui::Context, palette: Palette, base_size: f32, images: &'a mut ImageCache, base_dir: Option<PathBuf>) -> Self {
-        Self { ctx, palette, base_size, images, base_dir, metrics: HashMap::new() }
+        Self { ctx, palette, base_size, images, base_dir, open_folds: Default::default(), metrics: HashMap::new() }
     }
 
     fn base_style(&self) -> Style {
@@ -1062,6 +1067,7 @@ impl<'a> Layouter<'a> {
                     source_line: None,
                     plain_text: String::new(),
                     heading: false,
+                    fold: None,
                 });
                 *y += h;
             }
@@ -1083,6 +1089,32 @@ impl<'a> Layouter<'a> {
                 self.paragraph(std::slice::from_ref(&Node::Element(e.clone())), &st, width, indent, y, out, sig, String::new(), false);
             }
             "blockquote" => self.blocks(&e.children, &st, width - 1.5 * st.size, indent + 1.5 * st.size, y, out),
+            "div" if e.has_class("fold") || e.has_class("unfold") => {
+                // Collapsible section: the first child is its title.
+                let mut kids = e.children.iter().filter(|n| !matches!(n, Node::Text(t) if t.trim().is_empty()));
+                let Some(first) = kids.next().cloned() else { return };
+                let key = fold_key(&first);
+                let open = self.open_folds.contains(&key) != e.has_class("unfold");
+                let marker = if open { " ▲" } else { " … ▼" };
+                let title = match first {
+                    Node::Element(mut t) => {
+                        t.children.push(Node::Text(marker.into()));
+                        t
+                    }
+                    other => Element { tag: "p".into(), attrs: vec![], children: vec![other, Node::Text(marker.into())] },
+                };
+                let before = out.len();
+                let mut tst = st.clone();
+                tst.color = self.palette.link;
+                self.block_element(&title, &tst, width, indent, y, out);
+                for b in &mut out[before..] {
+                    b.fold = Some(key);
+                }
+                if open {
+                    let rest: Vec<Node> = kids.cloned().collect();
+                    self.blocks(&rest, &st, width, indent, y, out);
+                }
+            }
             _ => self.blocks(&e.children, &st, width, indent, y, out),
         }
     }
@@ -1128,6 +1160,7 @@ impl<'a> Layouter<'a> {
             source_line: None,
             plain_text,
             heading,
+            fold: None,
         };
         let leading = 0.3 * st.size;
         let mut ly = 0.0f32;
@@ -1220,6 +1253,7 @@ impl<'a> Layouter<'a> {
             source_line: None,
             plain_text: e.text(),
             heading: false,
+            fold: None,
         };
         let rule = self.palette.rule;
         let mut ty = 0.0f32;
@@ -1451,4 +1485,11 @@ fn percent_decode(s: &str) -> String {
         i += 1;
     }
     String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Stable key of a collapsible section: its title text.
+pub fn fold_key(title: &Node) -> u64 {
+    let mut t = String::new();
+    crate::preview::dom::collect_text(std::slice::from_ref(title), &mut t);
+    hash_of(&[t.trim().as_bytes()])
 }

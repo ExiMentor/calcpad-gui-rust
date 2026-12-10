@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 impl App {
     pub(super) fn diagnostics(&self) -> String {
         let mut s = String::new();
-        s.push_str(&format!("CalcpadCE GUI {} (Rust)\n", data::APP_VERSION));
+        s.push_str(&format!("CalcpadEng {} (Rust, CalcpadCE engine)\n", data::APP_VERSION));
         s.push_str(&format!("Platform:  {} {}\n", std::env::consts::OS, std::env::consts::ARCH));
         s.push_str(&format!("Settings:  {}\n", self.settings_path.display()));
         match &self.engine {
@@ -67,6 +67,39 @@ impl App {
                     Some(1) => {}
                     Some(_) => self.save(ctx, after),
                     None => self.modal = Modal::Unsaved(after),
+                }
+            }
+            Modal::Recover(entries) => {
+                let mut choice: Option<bool> = None;
+                egui::Modal::new(egui::Id::new("recover-modal")).show(ctx, |ui| {
+                    ui.set_width(460.0);
+                    ui.heading("Restore unsaved work?");
+                    ui.add_space(4.0);
+                    ui.label("CalcpadEng did not close normally. These worksheets had unsaved changes:");
+                    ui.add_space(6.0);
+                    for e in &entries {
+                        let name = e.file.as_ref().map(|f| f.display().to_string()).unwrap_or_else(|| "[Untitled]".into());
+                        let lines = e.text.lines().count();
+                        ui.label(RichText::new(format!("• {name}  ({lines} lines)")).monospace());
+                    }
+                    ui.add_space(10.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("Restore").clicked() || ui.input(|i| i.key_pressed(Key::Enter)) {
+                            choice = Some(true);
+                        }
+                        if ui.button("Discard").clicked() {
+                            choice = Some(false);
+                        }
+                    });
+                });
+                match choice {
+                    Some(true) => self.restore_recovered(entries),
+                    Some(false) => {
+                        for e in &entries {
+                            let _ = std::fs::remove_file(&e.path);
+                        }
+                    }
+                    None => self.modal = Modal::Recover(entries),
                 }
             }
             Modal::Message { title, text } => {
@@ -207,6 +240,8 @@ impl App {
                     }
                 });
             ui.add_space(8.0);
+            self.calc_switches_ui(ui);
+            ui.add_space(8.0);
             ui.heading("Report");
             let mut changed = false;
             changed |= ui
@@ -229,6 +264,16 @@ impl App {
                 self.save_settings();
                 self.run_calc();
             }
+            ui.add_space(8.0);
+            ui.heading("Editor");
+            if ui.checkbox(&mut self.settings.word_wrap, "Wrap long lines (Alt+Z)").changed() {
+                self.save_settings();
+            }
+            if ui.checkbox(&mut self.settings.outline_visible, "Show outline: headings and variables (Ctrl+Shift+O)").changed() {
+                self.save_settings();
+            }
+            ui.add_space(8.0);
+            self.page_settings_ui(ui);
             ui.add_space(8.0);
             ui.label(RichText::new(format!("Settings file: {}", self.settings_path.display())).small().weak());
         });
@@ -261,6 +306,14 @@ impl App {
                     ("Ctrl+G", "Insert symbol"),
                     ("Ctrl+Shift+F", "Format current line"),
                     ("Ctrl+Shift+E", "Quick export Word + open"),
+                    ("Ctrl+P", "Print the report (browser print dialog)"),
+                    ("Ctrl+Shift+P", "Export PDF"),
+                    ("Ctrl+Enter", "Calculate and show the cursor line in the report"),
+                    ("Alt+Z", "Wrap long lines on/off"),
+                    ("Ctrl+Shift+O", "Outline: headings and variables"),
+                    ("F4", "Input form on/off (only ? fields editable)"),
+                    ("F6", "Variables panel: global variables, BOM import"),
+                    ("F7", "Formula library: electrical formulas, own formulas, insert into worksheet or #algebra block"),
                     ("Ctrl+Alt+O/M/P/A/B/D/T/L/S/G", "Ω μ π α β δ τ λ σ γ"),
                     ("Tab, ↑ ↓", "Accept / choose completion"),
                     ("Ctrl+Z / Ctrl+Shift+Z", "Undo / redo"),
@@ -277,6 +330,79 @@ impl App {
             ui.add_space(6.0);
             ui.label(RichText::new(format!("{APP_TITLE} {} · native Rust", data::APP_VERSION)).small().weak());
         });
+    }
+
+    /// Number field, angle unit and substitution (as in Calcpad's window).
+    pub(super) fn calc_switches_ui(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Calculation");
+        let mut changed = false;
+        ui.horizontal(|ui| {
+            ui.label("Numbers:");
+            changed |= ui.radio_value(&mut self.settings.calc_complex, false, "Real").changed();
+            changed |= ui.radio_value(&mut self.settings.calc_complex, true, "Complex").changed();
+        });
+        ui.horizontal(|ui| {
+            ui.label("Angles:");
+            changed |= ui.radio_value(&mut self.settings.calc_angle, 0, "Degrees").changed();
+            changed |= ui.radio_value(&mut self.settings.calc_angle, 1, "Radians").changed();
+            changed |= ui.radio_value(&mut self.settings.calc_angle, 2, "Grades").changed();
+        });
+        changed |= ui
+            .checkbox(&mut self.settings.calc_substitute, "Substitute values into formulas")
+            .on_hover_text("Show formulas with the variables' values filled in (M = q·L²/8 = 12·6²/8 = 54)")
+            .changed();
+        if changed {
+            self.save_settings();
+            self.recalc_all();
+        }
+    }
+
+    /// Page layout, header and footer of PDF, HTML and printed reports.
+    pub(super) fn page_settings_ui(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Report pages (PDF, HTML, print)");
+        let mut changed = false;
+        egui::Grid::new("page-settings").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label("Paper:");
+            ui.horizontal(|ui| {
+                egui::ComboBox::from_id_salt("page-size").selected_text(self.settings.report_page_size.clone()).show_ui(ui, |ui| {
+                    for p in crate::report::PAGE_SIZES {
+                        changed |= ui.selectable_value(&mut self.settings.report_page_size, (*p).to_string(), *p).changed();
+                    }
+                });
+                changed |= ui.checkbox(&mut self.settings.report_landscape, "Landscape").changed();
+            });
+            ui.end_row();
+            ui.label("Margins:");
+            changed |= ui.add(egui::DragValue::new(&mut self.settings.report_margin_mm).range(5.0..=50.0).speed(0.5).suffix(" mm")).changed();
+            ui.end_row();
+            ui.label("Header:");
+            changed |= ui.add(egui::TextEdit::singleline(&mut self.settings.report_header).desired_width(260.0).hint_text("{title}")).changed();
+            ui.end_row();
+            ui.label("Footer:");
+            changed |= ui.add(egui::TextEdit::singleline(&mut self.settings.report_footer).desired_width(260.0).hint_text("{date}")).changed();
+            ui.end_row();
+            ui.label("");
+            changed |= ui.checkbox(&mut self.settings.report_page_numbers, "Page numbers (Page n of m)").changed();
+            ui.end_row();
+        });
+        ui.label(RichText::new("{title} = first heading of the worksheet, {date} = today, {file} = file name. Leave empty for none.").small().weak());
+        if changed {
+            self.save_settings();
+        }
+    }
+
+    fn page_setup_ui(&mut self, ctx: &egui::Context) {
+        if !self.page_setup_open {
+            return;
+        }
+        let mut open = true;
+        egui::Window::new("Page setup").open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+            self.page_settings_ui(ui);
+        });
+        if !open {
+            self.save_settings();
+        }
+        self.page_setup_open = open;
     }
 
     fn doctor_ui(&mut self, ctx: &egui::Context) {
@@ -306,6 +432,9 @@ impl App {
         if self.is_tool_window() {
             self.symbols_ui(ctx);
             self.settings_ui(ctx);
+            self.page_setup_ui(ctx);
+            self.bom_wizard_ui(ctx);
+            self.formulas_ui(ctx);
             self.help_ui(ctx);
             self.doctor_ui(ctx);
         }

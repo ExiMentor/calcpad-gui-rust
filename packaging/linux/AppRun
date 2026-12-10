@@ -1,5 +1,5 @@
 #!/bin/sh
-# AppImage entry point: start the GUI; it finds the bundled engine in
-# usr/lib/calcpadce-gui/engine/ by itself (no CALCPAD_CLI, no .NET needed).
+# AppImage entry point: start CalcpadEng; it finds the bundled engine in
+# usr/lib/calcpadeng/engine/ by itself (no CALCPAD_CLI, no .NET needed).
 HERE="$(dirname "$(readlink -f "$0")")"
-exec "$HERE/usr/lib/calcpadce-gui/calcpad-gui" "$@"
+exec "$HERE/usr/lib/calcpadeng/calcpad-eng" "$@"

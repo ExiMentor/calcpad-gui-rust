@@ -1,156 +1,209 @@
-# CalcpadCE GUI – native Rust edition (5.0)
+<p align="center">
+  <img src="assets/calcpadeng-logo.png" width="128" alt="CalcpadEng icon">
+</p>
 
-A native desktop shell for the **CalcpadCE** calculation engine, rebuilding the
-previous GTK 4 / GtkSourceView / WebKitGTK Python GUI (4.0.0) in Rust.
+<h1 align="center">CalcpadEng</h1>
 
-## What the investigation found (previous GUI 4.0.0)
+<p align="center">
+  An open-source engineering calculation environment with symbolic algebra,
+  formula management and electronic BOM integration.
+</p>
 
-* **Architecture**: one `Gtk.ApplicationWindow` composed of 13 mix-in classes
-  (≈ 3 000 lines): editor (GtkSourceView), report (WebKitGTK + injected
-  JavaScript for root drawing, scroll restore and clickable lines),
-  CLI service, domain helpers (normalisation, number formatting, DOCX).
-* **Calculation core**: the official Calcpad CLI (`Cli.dll` via `dotnet`, or the
-  self-contained `Cli` binary). The GUI writes the worksheet to a temp file,
-  prepends `#round N`, runs `<cli> in.cpd out.html -s [-b]` (60 s timeout,
-  `DOTNET_CLI_UI_LANGUAGE=en`) and shows the resulting HTML.
-* **Features kept**: open/save/save-as, recent list (10), dirty marker in the
-  title and save/discard/cancel on close, new window, auto-refresh (700 ms
-  debounce), F5, decimal places (0–10) and decimal comma, dark mode, Format
-  line, find/replace (case-insensitive, wrap-around), completion (functions,
-  directives, units, names defined above the cursor; Tab accepts), virtual
-  keyboard (Favorites / Basic / Functions / Greek, right-click = favourite,
-  AC, backspace, Greek case), Ctrl+Alt symbol hot-keys, Ctrl+wheel zoom
-  (70–220 %), clicking report line numbers jumps to the editor, editor cursor
-  scrolls the report, HTML/PDF/Word export, quick Word export to
-  `Documents/Calcpad Exports/worksheet_N.docx` (exclusive names) + open with
-  ONLYOFFICE or the default app, DOCX post-processing (OMML kept, units green,
-  decimal separator), `--doctor`, settings in `~/.config/calcpad-gui/settings.json`.
-* **Weaknesses found** (all fixed here):
-  1. Report depends on WebKitGTK + ~400 lines of injected JavaScript; slow start, Linux-only.
-  2. Report line numbers were *paragraph indices*, not source lines (wrong after `#if`, `#hide`, loops…).
-  3. Error messages showed engine line numbers shifted by one (the added `#round` line).
-  4. Fixed decimals turned small results into `0.000` (e.g. τ = 0.0002209 s).
-  5. With the decimal comma on, fixed decimals were silently skipped.
-  6. `10⁻³` was sent to Calcpad as `10⁻^3` (invalid).
-  7. Edits made while a calculation was running were dropped until the next keystroke.
-  8. `Ctrl+G` (symbol search) pointed at a widget that was never built.
-  9. Non-UTF-8 files raised an uncaught exception; saves were not atomic.
-  10. Unknown settings keys were discarded; a broken settings file was overwritten silently.
-  11. Relative images in a worksheet could not be shown (report base was the temp folder).
+<p align="center">
+  <a href="https://github.com/ExiMentor/calcpad-gui-rust/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ExiMentor/calcpad-gui-rust?label=release"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-lightgrey">
+  <img alt="Rust" src="https://img.shields.io/badge/made%20with-Rust-orange">
+</p>
 
-## Framework choice: eframe / egui 0.33
+CalcpadEng is a native desktop application (Rust, egui) for writing engineering
+calculations as readable worksheets. You type formulas with units; CalcpadEng
+calculates them with the bundled **CalcpadCE** engine and shows a formatted
+report next to the editor, ready to export as HTML, PDF or Word.
 
-* Pure Rust, maintained, runs on Linux (X11 + Wayland), Windows and macOS from one code base.
-* Starts in well under a second, GPU-drawn, automatic high-DPI scaling, built-in light/dark themes.
-* Immediate-mode UI keeps the window logic small and testable; no C GUI toolkit to install.
-* The report is drawn **natively**: a small HTML parser for Calcpad's output plus a
-  math layout engine (fractions, roots with index, sized brackets, matrices/vectors,
-  sub/superscripts, units, tables, PNG/SVG plots). No browser engine needed.
-* Native file dialogs through `rfd` (XDG portal on Linux, system dialogs on Windows/macOS).
+![Main window: worksheet and live report](docs/screenshots/main.png)
 
-## Architecture
+## Features
 
-```
-main.rs            CLI arguments (--doctor, --screenshot, file), window setup
-app/               window: mod (state, update loop), actions (files, exports,
-                   editing, shortcuts), panels (toolbar, editor/report split,
-                   keyboard, status), windows (dialogs, settings, help, screenshot)
-editor.rs          code editor: highlighting, line numbers, completion, find helpers
-highlight.rs       syntax colouring (same colours as before)
-preview/           dom.rs (HTML parser), layout.rs (native math layout),
-                   linemap.rs (report block → worksheet line), mod.rs (view widget)
-calc.rs            background worker; newest request wins, pending edits are never lost
-engine.rs          engine discovery ($CALCPAD_CLI → external engine if enabled → bundled engine → system)
-export.rs          HTML/PDF/DOCX export, quick Word export, open with default app
-domain/            pure logic: expressions, numbers, docx  (unit-tested)
-settings.rs        settings.json compatible with 4.0.0 (+ new keys, unknown keys kept)
-fonts.rs           system fonts (Roboto/Noto/Liberation/DejaVu/Cambria/Segoe), fallbacks
-```
+**Calculations**
+- Worksheets in the Calcpad language (`.cpd`): variables, functions, units,
+  conditions, loops, vectors, matrices, plots and tables (CalcpadCE engine).
+- Units and dimensional checks: `R = 4.7 kΩ`, `U = 24 V`, results like `I|mA`.
+- Live report beside the editor with syntax highlighting, line numbers,
+  click-to-source, collapsible sections, input forms and a symbol keyboard.
+- Several worksheets in tabs, split views and separate windows.
+- Export to HTML, PDF and Word; printing.
 
-## Behaviour differences (intentional)
+**Symbolic algebra** (needs Python 3 with SymPy)
+- `#solve U = R*I for R`, `#simplify`, `#expand`, `#factor` – results are
+  formatted like the report, with the conditions under which they hold
+  (`for I ≠ 0`) and every solution (`U = ±√(2E/C)`).
+- Algebra blocks for step-by-step derivations with labelled equations,
+  `#solve eq1 for I` and `#substitute eq3 into eq2`.
+- Symbolic results never change numerical variables; insert them as normal
+  lines with a right click.
 
-| Area | 4.0.0 | 5.0 |
-|---|---|---|
-| Report engine | WebKitGTK | native drawing; *Export ▾ → Open report in browser* for the engine's own HTML |
-| Report line numbers | paragraph index | matched to worksheet lines (names, comments, errors) |
-| Small values with fixed decimals | `0.000` | value kept (setting "Keep small values readable", default on) |
-| Decimal comma + decimals | decimals ignored | both applied |
-| `10⁻³` | `10⁻^3` | `10^-3` |
-| Ctrl+G | did nothing | symbol picker |
-| Search | focus jumped to editor | stays in the find field, match highlighted, F3/Shift+F3 |
-| New | `gtk-launch` / Python module | starts this program again |
-| Tabs | one worksheet per window | browser-style tabs (Ctrl+T, Ctrl+W, Ctrl+Tab): drag a tab out of the window → it becomes its own native window (any monitor); drag a tab onto another window → it joins that window's tabs; drag inside → reorder/split; right-click → Move to new window / Move to window; Ctrl+N opens a new window; all windows share one process, so a worksheet is moved, never copied |
-| Extra | – | recalculation on light/dark switch, logo in toolbar and window icon, 12 editor colour themes (Syntax ▾), macOS-style controls, AltGr/IME characters (e.g. µ) work, drag & drop a file, Ctrl+, settings (engine path), F1 shortcut list, diagnostics window, report context menu (copy result / copy report), atomic saves |
+**Electrical engineering formula library**
+- 168 checked formulas in 13 groups: fundamentals, resistor networks,
+  capacitors, inductors, AC circuits, filters, semiconductors, thermal,
+  magnetics, transformers, three-phase systems, electrical measurements and
+  general physics used in intrinsic-safety work.
+- Search, readable notation, variables with units, assumptions and limits.
+- Solve any formula for any variable, map its variables to your global
+  variables (with unit check) and insert it into the worksheet or an algebra
+  block.
+- Your own formulas: add, edit, duplicate, delete, own categories, JSON
+  import/export. Every formula is validated, including a unit check.
 
-Not carried over: the GtkSourceView language file install (not needed any more).
+**Global variables and electronic BOM import**
+- Variables shared by a worksheet, kept in the `.cpd` file in a way Calcpad
+  itself ignores.
+- Import a bill of materials (CSV or Excel): designators, values with SI
+  prefixes (`4k7`, `100n`), tolerances, diodes and Zener diodes. Preview and
+  correct every row before importing.
+- Tolerances give `_min` / `_max` variables for worst-case calculations.
 
-## Calculation engine
+## Screenshots
 
-The CalcpadCE engine is developed in the fork **ExiMentor/CalcpadCE** and included
-here as a Git submodule in `engine/CalcpadCE`, pinned to an exact commit (branch
-`calcpad-gui`: upstream plus small CLI fixes). Releases bundle it as a
-self-contained .NET application, so users need **no .NET runtime, no engine
-download and no configuration**:
+| Symbolic algebra | Formula library |
+|---|---|
+| ![Symbolic algebra](docs/screenshots/symbolic-algebra.png) | ![Formula library](docs/screenshots/formula-library.png) |
 
-```
-calcpadce-gui/                 (inside the AppImage: usr/lib/calcpadce-gui/)
-├── calcpad-gui                GUI
-├── engine/                    self-contained CalcpadCE CLI (single file, linux-x64)
-│   ├── Cli, libSkiaSharp.so   engine and its plot/graphics library
-│   ├── Settings.xml, doc/     report templates, help, third-party notices
-│   ├── dotnet-runtime/        .NET runtime licence and notices
-│   └── VERSION                engine version + exact commit
-└── licenses/                  GUI licence (MIT), Rust notices, engine licence, index
-```
+| BOM import | Global variables from a BOM |
+|---|---|
+| ![BOM import](docs/screenshots/bom-import.png) | ![Variables panel](docs/screenshots/variables.png) |
 
-Engine lookup order: `CALCPAD_CLI` (developers) → external engine (only when
-*Settings → Advanced: external engine* is switched on) → **bundled engine** →
-system installations. Debug builds also find `build/engine/<rid>/` from
-`scripts/build-engine.sh`. `--doctor` shows the engine in use, its version and
-checks a simple, a unit and a plot calculation.
+## Installation
 
-The bundled engine is built without ICU (globalization-invariant), so it does not
-depend on the system's ICU library. Report output is identical to a standard
-build (verified on all example worksheets). Full HTML/Word exports always use a
-decimal point; the GUI's *0,0* setting switches them to a decimal comma.
+Downloads: **[latest release](https://github.com/ExiMentor/calcpad-gui-rust/releases/latest)**.
+The CalcpadCE engine is included in every package; no .NET runtime is needed.
 
-## Build, run, test
+### Debian, Ubuntu, Linux Mint (x86-64)
 
 ```sh
-git submodule update --init          # engine sources
-scripts/build-engine.sh              # self-contained engine -> build/engine/linux-x64
-cargo build --release
-./target/release/calcpad-gui [worksheet.cpd]
-./target/release/calcpad-gui --doctor
-cargo test                           # GUI tests (engine tests use build/engine in debug builds)
-scripts/test-engine.sh               # engine unit tests + golden comparison on all examples
+sudo apt install ./calcpad-eng_<version>_amd64.deb
 ```
 
-`scripts/ensure-dotnet-sdk.sh` downloads the exact .NET SDK pinned in the engine's
-`global.json` into `~/.cache/calcpad-gui/` when it is not installed (checked
-against Microsoft's published SHA-512). `CALCPAD_GUI_CONFIG=/path/settings.json`
-uses a separate settings file.
+This installs SymPy for symbolic algebra, adds CalcpadEng to the menu and
+replaces an earlier `calcpad-gui` package. Settings are kept.
 
-## Linux release (AppImage)
+### Linux AppImage (portable, x86-64)
 
 ```sh
-scripts/build-appimage.sh            # -> dist/CalcPadCE-GUI-<version>-x86_64.AppImage (+ .sha256)
-scripts/test-appimage.sh             # smoke tests of the AppImage itself
+chmod +x CalcpadEng-<version>-linux-x86_64.AppImage
+./CalcpadEng-<version>-linux-x86_64.AppImage
 ```
 
-The build is reproducible from a commit: engine from the pinned submodule with the
-pinned SDK; GUI built with `--locked` in a container pinned by digest (Ubuntu 22.04,
-glibc 2.35, Rust from `rust-toolchain.toml`); appimagetool and the AppImage
-runtime pinned by version and SHA-256; timestamps from the commit date
-(`SOURCE_DATE_EPOCH`). Requirements: Docker, curl, python3, git, bubblewrap (tests).
+No installation and no administrator rights. For symbolic algebra install
+SymPy once: `sudo apt install python3-sympy`.
 
-The AppImage runs on x86_64 Linux with glibc 2.35 or newer (Ubuntu 22.04+,
-Debian 12+, Linux Mint 21+, Fedora 36+). It does not contain Georgia Pro fonts,
-example collections or wkhtmltopdf; PDF export is not available in this release
-(engine 8.0 removed it; *Export ▾ → Open report in browser* can print to PDF).
+### Windows 10/11 (x64)
 
-The smoke tests run the AppImage in a bubblewrap sandbox without any .NET
-installation, external engine, `CALCPAD_CLI` or user settings, and check start-up,
-engine detection, simple/unit/plot calculations, `--doctor` version reporting,
-that a stored external engine path does not override the bundled engine, the
-normal FUSE start, and the presence of licences and absence of forbidden files.
+- **Portable:** unzip `CalcpadEng-<version>-windows-x64-portable.zip` and start
+  `calcpad-eng.exe`. Settings and your formulas are stored in the `data` folder
+  next to it.
+- **Installer:** run `CalcpadEng-<version>-windows-x64-setup.exe` (no
+  administrator rights needed for a per-user installation).
+
+For symbolic algebra install Python 3 and then `py -m pip install sympy`.
+Everything else works without Python.
+
+## Usage examples
+
+**Engineering calculation with units**
+
+```
+"Voltage divider
+U_in = 24 V
+R_1 = 10 kΩ
+R_2 = 4.7 kΩ
+U_out = U_in*R_2/(R_1 + R_2)
+I = U_in/(R_1 + R_2)|mA
+```
+
+**Solving an equation symbolically**
+
+```
+#solve E = 1/2*C*U^2 for U
+```
+
+shows `U = ±√(2·E/C)` (for C ≠ 0).
+
+**Algebra block**
+
+```
+#algebra
+eq1: U = R*I
+eq2: P = U*I
+eq3: #solve eq1 for I
+eq4: #substitute eq3 into eq2
+#end algebra
+```
+
+gives `eq4: P = U²/R` (for R ≠ 0).
+
+**BOM variables**: open *Σ Variables* (F6) → *Import BOM…*, check the preview
+and import. Parts become variables such as `R_1 = 10 kΩ`, `R_1_min`,
+`R_1_max`, ready to use: `τ = R_1*C_1|μs`.
+
+**Formula library**: press F7, search for "capacitor energy", choose
+*Solve for: U*, optionally map `C` to your global `C_1`, then
+*Insert into worksheet* or *Insert into algebra block*.
+
+## Origins and acknowledgments
+
+CalcpadEng is an independent, open-source engineering calculation application
+built on the open-source Calcpad ecosystem:
+
+- **[Calcpad](https://calcpad.eu/)** – the original Calcpad by Nedelcho
+  Ganchovski, whose open-source calculation engine CalcpadCE continues.
+- **[CalcpadCE](https://github.com/imartincei/CalcpadCE)** – the Calcpad
+  Community Edition (MIT licence).
+
+What CalcpadEng uses from these projects:
+
+- The **calculation engine** is CalcpadCE, built from source and shipped with
+  CalcpadEng ([fork](https://github.com/ExiMentor/CalcpadCE/tree/calcpad-gui)
+  with small additions: `--version` and global input variables for the BOM
+  integration). The Calcpad language and report format come from it.
+- The **icon** is the CalcpadCE logo (from the CalcpadCE repository, MIT),
+  rotated by 180°.
+
+The desktop application itself (editor, report view, symbolic algebra
+integration, formula library, global variables, BOM import, packaging) was
+written for this project. CalcpadEng contains no code or assets of the
+commercial Calcpad products.
+
+We gratefully acknowledge the original Calcpad developer and the CalcpadCE
+contributors for their work. CalcpadEng is **not affiliated with or endorsed
+by** the Calcpad or CalcpadCE developers.
+
+## License
+
+- CalcpadEng: [MIT](LICENSE).
+- CalcpadCE engine and the icon artwork: MIT, © Nedelcho Ganchovski and the
+  CalcpadCE contributors (`licenses/LICENSE-CalcpadCE-engine.txt` in every
+  package).
+- Rust libraries, fonts and the .NET runtime: listed in
+  `licenses/THIRD-PARTY-NOTICES-GUI.txt` and in the engine folder of every
+  package.
+- The formula library (`data/formulas/electrical.json`) was written for this
+  project from standard textbook relationships and is MIT licensed with the
+  rest of CalcpadEng. It contains no copied tables or standards text and is
+  not a substitute for the applicable standards (e.g. IEC 60079-11).
+
+## Contributing
+
+- **Bugs:** [open an issue](https://github.com/ExiMentor/calcpad-gui-rust/issues)
+  with the version (`calcpad-eng --version`), your system and, if possible, a
+  small `.cpd` file that shows the problem.
+- **Ideas:** open an issue describing what you want to calculate.
+- **Code:** fork, create a branch, run `cargo test`, open a pull request.
+  Build notes: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- **Formulas:** export your own formulas from the library (*Export…*) and
+  attach the JSON file to an issue, or add them to
+  `data/formulas/electrical.json` in a pull request. Please state the source
+  and keep each formula unit-consistent (the tests check this).
+
+Version history: [docs/CHANGES.md](docs/CHANGES.md) ·
+Feature list: [docs/FEATURES.md](docs/FEATURES.md)

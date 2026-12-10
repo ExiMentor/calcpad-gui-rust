@@ -15,6 +15,9 @@ pub struct Request {
     pub decimal_places: i64,
     pub decimal_comma: bool,
     pub keep_small_values: bool,
+    /// Folder of the worksheet (relative `#include`, `#read` and image paths).
+    pub base_dir: Option<std::path::PathBuf>,
+    pub inputs: Inputs,
 }
 
 pub enum Outcome {
@@ -28,6 +31,97 @@ pub struct Response {
     pub outcome: Outcome,
     pub millis: u128,
     pub bytes: usize,
+    /// Values of the global variables as the engine calculated them (`"100Ω"`).
+    pub global_values: std::collections::HashMap<String, String>,
+    /// Symbolic results per 0-based worksheet line (insertable CalcPad syntax).
+    pub symbolic: std::collections::BTreeMap<usize, Vec<String>>,
+}
+
+/// Calculation switches of the original Calcpad window (number field,
+/// angle unit, substitution), sent to the engine as a `#settings` line when
+/// they differ from the engine's defaults.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct CalcOptions {
+    /// Complex numbers instead of real numbers.
+    pub complex: bool,
+    /// Angle unit of trigonometric functions: 0 = degrees, 1 = radians, 2 = grades.
+    pub angle: u8,
+    /// Don't substitute variable values into the formulas of the report.
+    pub no_substitute: bool,
+}
+
+impl CalcOptions {
+    fn directive(&self) -> Option<String> {
+        if *self == CalcOptions::default() {
+            return None;
+        }
+        Some(format!(
+            "#settings {{\"Complex\": {}, \"Degrees\": {}, \"Substitute\": {}}}",
+            self.complex,
+            self.angle.min(2),
+            !self.no_substitute
+        ))
+    }
+
+    /// Lines the GUI puts in front of the worksheet.
+    pub fn prefix_lines(&self) -> usize {
+        numbers::ROUND_PREFIX_LINES + usize::from(self.directive().is_some())
+    }
+}
+
+/// Worksheet for the engine with the calculation switches in front.
+pub fn engine_source_with(text: &str, decimal_places: i64, opts: &CalcOptions) -> String {
+    // Symbolic directives become result lines; the engine never sees them.
+    let text = crate::symbolic::preprocess(text);
+    match opts.directive() {
+        Some(d) => format!("{d}\n{}", engine_source(&text, decimal_places)),
+        None => engine_source(&text, decimal_places),
+    }
+}
+
+/// Everything besides the worksheet text that a calculation needs: the
+/// calculation switches and the global variables (prepared by
+/// [`crate::globals::Globals::prepare`]).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Inputs {
+    pub options: CalcOptions,
+    pub globals: Vec<(String, String)>,
+    /// Problems with the global variables (cycles, invalid names...), shown at the top of the report.
+    pub problems: Vec<String>,
+}
+
+impl Inputs {
+    pub fn new(options: CalcOptions, g: &crate::globals::Globals) -> Self {
+        let p = g.prepare();
+        Self { options, globals: p.ordered, problems: p.problems }
+    }
+}
+
+static GLOBAL_VALUES: std::sync::LazyLock<regex::Regex> =
+    std::sync::LazyLock::new(|| regex::Regex::new(r"<!--calcpad-globals (\{.*?\})-->\n?").unwrap());
+
+/// Take the engine's evaluated global values out of the report.
+pub fn extract_global_values(html: &str) -> (String, std::collections::HashMap<String, String>) {
+    let mut values = std::collections::HashMap::new();
+    if let Some(c) = GLOBAL_VALUES.captures(html) {
+        if let Ok(serde_json::Value::Object(m)) = serde_json::from_str::<serde_json::Value>(&c[1]) {
+            for (k, v) in m {
+                if let Some(t) = v.as_str() {
+                    values.insert(k, t.to_string());
+                }
+            }
+        }
+        return (GLOBAL_VALUES.replace(html, "").into_owned(), values);
+    }
+    (html.to_string(), values)
+}
+
+/// Problems with the global variables as report paragraphs.
+pub fn problems_html(problems: &[String]) -> String {
+    problems
+        .iter()
+        .map(|p| format!("<p><span class=\"err\">{}</span></p>\n", p.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")))
+        .collect()
 }
 
 /// Text sent to the engine: normalised worksheet with Calcpad's `#round` directive.
@@ -56,7 +150,12 @@ pub fn fix_error_lines(html: &str, prefix_lines: usize) -> String {
 
 /// Turn raw engine HTML into what the report shows.
 pub fn postprocess_html(html: &str, places: i64, comma: bool, keep_small: bool) -> String {
-    let html = fix_error_lines(html, numbers::ROUND_PREFIX_LINES);
+    postprocess_html_with(html, numbers::ROUND_PREFIX_LINES, places, comma, keep_small)
+}
+
+/// [`postprocess_html`] for a worksheet with `prefix` added lines.
+pub fn postprocess_html_with(html: &str, prefix: usize, places: i64, comma: bool, keep_small: bool) -> String {
+    let html = fix_error_lines(html, prefix);
     // Fixed decimals first, then the decimal comma (so both settings apply together).
     let formatted = numbers::format_preview_numbers(&html, places, false, keep_small);
     if comma {
@@ -68,10 +167,16 @@ pub fn postprocess_html(html: &str, places: i64, comma: bool, keep_small: bool) 
 
 fn work(req: &Request) -> Response {
     let start = Instant::now();
-    let source = engine_source(&req.text, req.decimal_places);
-    let outcome = match engine::run(&req.engine, &source, Format::Html, true) {
+    let source = engine_source_with(&req.text, req.decimal_places, &req.inputs.options);
+    let mut global_values = std::collections::HashMap::new();
+    let outcome = match engine::run_with(&req.engine, &source, Format::Html, true, req.base_dir.as_deref(), &req.inputs.globals) {
         Ok(out) => match out.read_string() {
-            Ok(html) => Outcome::Html(postprocess_html(&html, req.decimal_places, req.decimal_comma, req.keep_small_values)),
+            Ok(html) => {
+                let (html, values) = extract_global_values(&html);
+                global_values = values;
+                let html = format!("{}{html}", problems_html(&req.inputs.problems));
+                Outcome::Html(postprocess_html_with(&html, req.inputs.options.prefix_lines(), req.decimal_places, req.decimal_comma, req.keep_small_values))
+            }
             Err(e) => Outcome::Error(format!("Read error: {e}")),
         },
         Err(e) => Outcome::Error(e.to_string()),
@@ -80,7 +185,8 @@ fn work(req: &Request) -> Response {
         Outcome::Html(h) => h.len(),
         Outcome::Error(_) => 0,
     };
-    Response { id: req.id, text: req.text.clone(), outcome, millis: start.elapsed().as_millis(), bytes }
+    let symbolic = crate::symbolic::results(&req.text);
+    Response { id: req.id, text: req.text.clone(), outcome, millis: start.elapsed().as_millis(), bytes, global_values, symbolic }
 }
 
 pub struct Calculator {
@@ -143,5 +249,28 @@ impl Calculator {
             self.busy = self.tx.send(p).is_ok();
         }
         Some(resp)
+    }
+}
+
+#[cfg(test)]
+mod option_tests {
+    use super::*;
+
+    #[test]
+    fn defaults_add_nothing() {
+        let o = CalcOptions::default();
+        assert_eq!(engine_source_with("x = 1\n", 3, &o), engine_source("x = 1\n", 3));
+        assert_eq!(o.prefix_lines(), 1);
+    }
+
+    #[test]
+    fn switches_become_one_settings_line() {
+        let o = CalcOptions { complex: true, angle: 1, no_substitute: true };
+        let src = engine_source_with("x = 1\n", 3, &o);
+        assert!(src.starts_with("#settings {\"Complex\": true, \"Degrees\": 1, \"Substitute\": false}\n#round 3\n"), "{src}");
+        assert_eq!(o.prefix_lines(), 2);
+        // Error lines refer to the worksheet again.
+        let html = r##"line [<a href="#0" data-text="4">4</a>]"##;
+        assert!(postprocess_html_with(html, 2, 3, false, true).contains(r#"data-text="2">2</a>"#));
     }
 }

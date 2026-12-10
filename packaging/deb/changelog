@@ -1,0 +1,81 @@
+calcpad-eng (5.6.0) stable; urgency=medium
+
+  * First public release of CalcpadEng.
+  * Icon: the CalcpadCE logo rotated by 180 degrees (all sizes, SVG).
+  * Windows x64: portable ZIP (settings in the data folder) and installer,
+    cross-built on Linux (MinGW-w64), checked under Wine.
+  * AppImage includes the symbolic algebra service.
+
+ -- ExiMentor <steffen.scholle@eximentor.com>  Thu, 10 Dec 2026 20:00:00 +0000
+
+calcpad-eng (5.5.0) stable; urgency=medium
+
+  * Renamed to CalcpadEng (formerly CalcpadCE GUI): window title, launcher,
+    About, package calcpad-eng (replaces calcpad-gui), command calcpad-eng
+    (calcpad-gui still works). Worksheets and settings are unchanged.
+  * Icon: the CalcpadCE logo with a yellow core in the centre, in all
+    Linux sizes (16-512 px and scalable SVG).
+
+ -- ExiMentor <steffen.scholle@eximentor.com>  Thu, 10 Dec 2026 15:00:00 +0000
+
+calcpad-gui (5.3.0) stable; urgency=medium
+
+  * BOM import preview: designators, kind, value, unit, tolerance and
+    description are editable; corrections are imported as entered.
+  * New part kind Zener Diode with Zener voltage parameters (preview and
+    part dialog); kept on save and re-import.
+  * Autocomplete offers global variables and tolerance limits.
+  * Values followed by notes ("27p 50V") are read.
+
+ -- ExiMentor <steffen.scholle@eximentor.com>  Thu, 10 Dec 2026 12:00:00 +0000
+
+calcpad-gui (5.2.0) stable; urgency=medium
+
+  * Global variables: Variables panel (F6) with manual variables and the
+    worksheet's own variables; globals are evaluated by the engine before the
+    worksheet and are available everywhere; conflicts and circular
+    references are reported.
+  * Electronic BOM import from CSV and XLSX with column mapping, preview,
+    warnings and re-import comparison; resistors, capacitors, inductors and
+    diodes; nominal values and linked tolerance limits (_min/_max).
+  * Variables and BOM data are saved inside the worksheet file.
+  * Engine: GlobalDefinitions (CALCPAD_GLOBALS) and conflict check.
+
+ -- ExiMentor <steffen.scholle@eximentor.com>  Wed, 09 Dec 2026 18:00:00 +0000
+
+calcpad-gui (5.1.0) stable; urgency=medium
+
+  * PDF export of the finished report (headless Chromium-based browser,
+    LibreOffice fallback) with page setup: paper size, landscape, margins,
+    header, footer, page numbers.
+  * HTML export as one portable offline file (images embedded); Print (Ctrl+P).
+  * Editor line numbers are taken from the text: one number per logical line
+    with wrapped lines; line wrap can be switched off (Alt+Z).
+  * Responsive toolbar with overflow menu; minimum window 560 x 420.
+  * Outline panel (contents, variables with values), input forms with
+    protected mode, collapsible report sections, complex numbers and angle
+    units switches, auto-indent, bracket matching, Ctrl+Enter sync, keyboard
+    tabs Units and Code, .cpdz files, crash recovery, includes and data files
+    relative to the worksheet, --export on the command line.
+
+ -- ExiMentor <steffen.scholle@eximentor.com>  Wed, 09 Dec 2026 12:00:00 +0000
+
+calcpad-gui (5.0.1) stable; urgency=medium
+
+  * Ctrl+mouse wheel zooms the editor and the report in 5 % steps per wheel
+    notch (was 10 % per frame, several steps per notch); high-resolution
+    wheels and touchpads are scaled to the same step. Limits stay 70-220 %.
+  * Dragging a text selection to or past the top or bottom edge of the
+    editor scrolls automatically and keeps extending the selection; faster
+    the farther the pointer is outside, stops on release or when the pointer
+    is back inside.
+  * First Debian package of the native (Rust) GUI; installs as an upgrade
+    over the GTK/Python calcpad-gui 4.x and keeps its settings.
+
+ -- ExiMentor <steffen.scholle@eximentor.com>  Wed, 02 Dec 2026 12:00:00 +0000
+
+calcpad-gui (5.0.0) stable; urgency=medium
+
+  * Native Rust GUI with the self-contained CalcpadCE engine (AppImage).
+
+ -- ExiMentor <steffen.scholle@eximentor.com>  Thu, 26 Nov 2026 18:00:00 +0000

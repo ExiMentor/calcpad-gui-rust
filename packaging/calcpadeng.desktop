@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=CalcpadEng
+GenericName=Engineering Calculator
+Comment=Engineering calculations with the CalcpadCE engine
+Exec=calcpad-eng %f
+Icon=calcpad-eng
+Terminal=false
+Type=Application
+MimeType=text/x-calcpad;
+Categories=Development;Engineering;
+Keywords=Calcpad;CalcpadCE;engineering;calculation;formula;
+StartupWMClass=org.community.calcpadeng.linuxgui

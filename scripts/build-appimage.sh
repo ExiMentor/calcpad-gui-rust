@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reproducible local release build of the Linux x86_64 AppImage:
 #
-#   scripts/build-appimage.sh            -> dist/CalcPadCE-GUI-<version>-x86_64.AppImage
+#   scripts/build-appimage.sh            -> dist/CalcpadEng-<version>-linux-x86_64.AppImage
 #
 # The AppImage contains the GUI, the self-contained CalcpadCE engine (no .NET
 # runtime needed), the SkiaSharp native library, report templates and all
@@ -27,7 +27,7 @@ VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
 RUST_VERSION="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
 RID=linux-x64
 ARCH=x86_64
-OUT_NAME="CalcPadCE-GUI-$VERSION-$ARCH.AppImage"
+OUT_NAME="CalcpadEng-$VERSION-linux-$ARCH.AppImage"
 TOOLS="${XDG_CACHE_HOME:-$HOME/.cache}/calcpad-gui/tools"
 BUILD="$ROOT/build"
 APPDIR="$BUILD/AppDir"
@@ -51,7 +51,7 @@ fetch() { # url sha256 destination
     chmod +x "$3"
 }
 
-echo "==> CalcPadCE GUI $VERSION ($ARCH), SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
+echo "==> CalcpadEng $VERSION ($ARCH), SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH"
 
 echo "==> Engine"
 scripts/build-engine.sh "$RID"
@@ -78,20 +78,21 @@ mkdir -p "$BUILD/licenses"
 
 echo "==> AppDir"
 rm -rf "$APPDIR"
-LIB="$APPDIR/usr/lib/calcpadce-gui"
-mkdir -p "$LIB/licenses" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/256x256/apps"
-install -m 755 "$GUI_BIN" "$LIB/calcpad-gui"
+LIB="$APPDIR/usr/lib/calcpadeng"
+mkdir -p "$LIB/licenses" "$LIB/symbolic" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons"
+install -m 755 "$GUI_BIN" "$LIB/calcpad-eng"
 cp -a "$ENGINE" "$LIB/engine"
-install -m 644 LICENSE "$LIB/licenses/LICENSE-CalcPadCE-GUI.txt"
+install -m 644 symbolic/calcpad_symbolic.py "$LIB/symbolic/calcpad_symbolic.py"
+install -m 644 LICENSE "$LIB/licenses/LICENSE-CalcpadEng.txt"
 install -m 644 "$BUILD/licenses/THIRD-PARTY-NOTICES-GUI.txt" "$LIB/licenses/THIRD-PARTY-NOTICES-GUI.txt"
 install -m 644 "$ENGINE/LICENSE" "$LIB/licenses/LICENSE-CalcpadCE-engine.txt"
 install -m 644 packaging/linux/LICENSES-README.txt "$LIB/licenses/README.txt"
 install -m 755 packaging/linux/AppRun "$APPDIR/AppRun"
-install -m 644 packaging/calcpad-gui.desktop "$APPDIR/calcpad-gui.desktop"
-install -m 644 packaging/calcpad-gui.desktop "$APPDIR/usr/share/applications/calcpad-gui.desktop"
-install -m 644 assets/calcpadce-logo.png "$APPDIR/calcpad-gui.png"
-install -m 644 assets/calcpadce-logo.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/calcpad-gui.png"
-ln -s calcpad-gui.png "$APPDIR/.DirIcon"
+install -m 644 packaging/calcpadeng.desktop "$APPDIR/calcpad-eng.desktop"
+install -m 644 packaging/calcpadeng.desktop "$APPDIR/usr/share/applications/calcpad-eng.desktop"
+install -m 644 assets/calcpadeng-logo.png "$APPDIR/calcpad-eng.png"
+cp -r assets/icons/hicolor "$APPDIR/usr/share/icons/hicolor"
+ln -s calcpad-eng.png "$APPDIR/.DirIcon"
 
 # Forbidden content must never end up in a release.
 if find "$APPDIR" -iname '*georgia*' -o -iname 'wkhtmltopdf*' -o -iname 'Examples' | grep -q .; then

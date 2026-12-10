@@ -221,8 +221,10 @@ pub fn bundled_candidates() -> Vec<(PathBuf, Source)> {
     if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.canonicalize().ok()).and_then(|e| e.parent().map(Path::to_path_buf)) {
         // Release layout: <program folder>/engine/Cli
         out.push((dir.join("engine").join(ENGINE_EXE), Source::Bundled));
-        // Unix layout with the program in bin/: <prefix>/lib/calcpadce-gui/engine/Cli
+        // Unix layout with the program in bin/: <prefix>/lib/calcpadeng/engine/Cli
+        // (<prefix>/lib/calcpadce-gui/engine/Cli for releases before 5.5)
         if let Some(prefix) = dir.parent() {
+            out.push((prefix.join("lib").join("calcpadeng").join("engine").join(ENGINE_EXE), Source::Bundled));
             out.push((prefix.join("lib").join("calcpadce-gui").join("engine").join(ENGINE_EXE), Source::Bundled));
         }
     }
@@ -381,13 +383,69 @@ impl Output {
 
 /// Run the engine on `source`. `body_only` requests an HTML fragment (preview).
 pub fn run(engine: &Engine, source: &str, format: Format, body_only: bool) -> Result<Output, RunError> {
+    run_in(engine, source, format, body_only, None)
+}
+
+static RELATIVE_RESOURCE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r#"(?mi)^\s*#(include|read|write|append)\b|\b(src|href)\s*=\s*["']?[^"'\s>:]+[^:]*?["'\s>]"#).unwrap()
+});
+
+/// Does the worksheet refer to files by (possibly relative) path: modules
+/// (`#include`), data files (`#read/#write/#append`) or images?
+pub fn uses_relative_files(source: &str) -> bool {
+    RELATIVE_RESOURCE.is_match(source)
+}
+
+/// A hidden input file next to the worksheet; removed when dropped.
+struct SideInput(PathBuf);
+impl Drop for SideInput {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+/// Run the engine. The engine resolves relative paths (`#include`, `#read`,
+/// images) against the folder of its input file, so when the worksheet uses
+/// such paths and `base_dir` (the worksheet's folder) is given, the input is
+/// written there as a hidden temporary file (removed right after the run).
+pub fn run_in(engine: &Engine, source: &str, format: Format, body_only: bool, base_dir: Option<&Path>) -> Result<Output, RunError> {
+    run_with(engine, source, format, body_only, base_dir, &[])
+}
+
+/// [`run_in`] with global input variables: `(name, expression)` pairs in
+/// dependency order. The engine evaluates them with its own parser before the
+/// first worksheet line (see `ExpressionParser.GlobalDefinitions` in the
+/// engine); they are passed in a file named by `CALCPAD_GLOBALS`.
+pub fn run_with(
+    engine: &Engine,
+    source: &str,
+    format: Format,
+    body_only: bool,
+    base_dir: Option<&Path>,
+    globals: &[(String, String)],
+) -> Result<Output, RunError> {
     let dir = tempfile::Builder::new()
         .prefix("calcpad-gui-")
         .tempdir()
         .map_err(|e| RunError::Io(format!("Cannot create temporary folder: {e}")))?;
-    let input = dir.path().join("worksheet.cpd");
     let output = dir.path().join(format!("worksheet.{}", format.ext()));
-    std::fs::write(&input, source).map_err(|e| RunError::Io(format!("Cannot create temp file: {e}")))?;
+    let mut side: Option<SideInput> = None;
+    if let Some(base) = base_dir.filter(|b| b.is_dir() && uses_relative_files(source)) {
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let p = base.join(format!(".~calcpad-gui-{}-{n}.cpd", std::process::id()));
+        if std::fs::write(&p, source).is_ok() {
+            side = Some(SideInput(p));
+        }
+    }
+    let input = match &side {
+        Some(s) => s.0.clone(),
+        None => {
+            let p = dir.path().join("worksheet.cpd");
+            std::fs::write(&p, source).map_err(|e| RunError::Io(format!("Cannot create temp file: {e}")))?;
+            p
+        }
+    };
 
     let mut cmd = Command::new(&engine.program);
     cmd.args(&engine.args).arg(&input).arg(&output).arg("-s");
@@ -396,6 +454,14 @@ pub fn run(engine: &Engine, source: &str, format: Format, body_only: bool) -> Re
     }
     if let Some(home) = engine.home_dir() {
         cmd.current_dir(home);
+    }
+    if !globals.is_empty() {
+        let file = dir.path().join("globals.txt");
+        let text: String = globals.iter().map(|(n, e)| format!("{n} = {}\n", e.replace(['\n', '\r'], " "))).collect();
+        std::fs::write(&file, text).map_err(|e| RunError::Io(format!("Cannot write the global variables: {e}")))?;
+        cmd.env("CALCPAD_GLOBALS", &file);
+    } else {
+        cmd.env_remove("CALCPAD_GLOBALS");
     }
     cmd.env("DOTNET_CLI_UI_LANGUAGE", "en")
         .stdin(Stdio::null())
@@ -456,7 +522,7 @@ pub const DOCTOR_CHECKS: &[(&str, &str, &[&str])] = &[
 /// Diagnostics for `--doctor`: which engine is used, its version, and whether
 /// simple, unit and plot calculations work. Returns the process exit code.
 pub fn doctor(external: Option<&str>, settings_path: &Path) -> i32 {
-    println!("CalcpadCE GUI - Doctor");
+    println!("CalcpadEng - Doctor");
     println!("{}", "=".repeat(40));
     println!("GUI version:        {}", crate::data::APP_VERSION);
     println!("Platform:           {} {} ({RID})", std::env::consts::OS, std::env::consts::ARCH);

@@ -1,10 +1,12 @@
-CalcPadCE GUI - licences and notices
-====================================
+CalcpadEng - licences and notices
+=================================
 
 This application consists of two programs that are distributed together:
 
-1. CalcPadCE GUI (calcpad-gui)
-   Licence:              LICENSE-CalcPadCE-GUI.txt (MIT)
+1. CalcpadEng (calcpad-eng)
+   Licence:              LICENSE-CalcpadEng.txt (MIT)
+   Icon:                 the CalcpadCE logo (CalcpadCE docs/media/logo.svg,
+                         MIT, see LICENSE-CalcpadCE-engine.txt), rotated
    Third-party notices:  THIRD-PARTY-NOTICES-GUI.txt (Rust libraries and the
                          fonts built into the program)
 

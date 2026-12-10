@@ -42,3 +42,7 @@ desktop.ini
 
 # ---- Release build intermediates (scripts/build-*.sh)
 /build/
+
+# ---- Python bytecode
+__pycache__/
+*.pyc

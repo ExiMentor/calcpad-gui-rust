@@ -5,10 +5,13 @@
 //! * `windows` – modals, settings/help/symbol windows, title, screenshot mode
 
 mod actions;
+mod bom_wizard;
 mod doc;
 mod multiwin;
 mod panels;
 mod tabs;
+mod variables;
+mod formula_window;
 mod windows;
 
 use crate::data;
@@ -28,6 +31,8 @@ pub struct StartOptions {
     /// used when a tab is moved into a new window.
     pub import: Option<PathBuf>,
     pub screenshot: Option<PathBuf>,
+    /// BOM file to open in the import window at start (`--import-bom`).
+    pub bom: Option<PathBuf>,
 }
 
 /// What to do once unsaved changes were saved or discarded.
@@ -46,6 +51,8 @@ enum Modal {
     None,
     Unsaved(After),
     Message { title: String, text: String },
+    /// Unsaved worksheets left over from a crash.
+    Recover(Vec<crate::recovery::Entry>),
 }
 
 enum Msg {
@@ -56,6 +63,13 @@ enum Msg {
     QuickDocxDone(Result<PathBuf, String>),
     EnginePicked(Option<PathBuf>),
     BrowserReady(Result<PathBuf, String>),
+    /// BOM file chosen for the worksheet with this id.
+    BomPicked(Option<PathBuf>, u64),
+    /// Formula library: a JSON file to import, or where to export.
+    FormulaImport(Option<PathBuf>),
+    FormulaExport(Option<PathBuf>),
+    /// A background "solve for" answer for the formula window.
+    FormulaSolved(String, crate::symbolic::SymResult),
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -64,6 +78,8 @@ enum KbdTab {
     Basic,
     Functions,
     Greek,
+    Units,
+    Code,
 }
 
 const DEBOUNCE: Duration = Duration::from_millis(700);
@@ -108,6 +124,7 @@ pub struct App {
     kbd_tab: KbdTab,
     greek_upper: bool,
     settings_open: bool,
+    page_setup_open: bool,
     help_open: bool,
     doctor_text: Option<String>,
     font_report: Vec<String>,
@@ -119,10 +136,18 @@ pub struct App {
     logo: Option<egui::TextureHandle>,
     /// An input-method composition (preedit) is in progress.
     ime_composing: bool,
+    /// Crash-recovery copies: folder, last refresh, tabs that have a copy.
+    recovery_dir: PathBuf,
+    last_backup: Instant,
+    backed_up: std::collections::HashSet<u64>,
+    /// The BOM import window, while open.
+    bom_wizard: Option<bom_wizard::BomWizard>,
+    /// The formula library window, while open.
+    formulas: Option<formula_window::FormulaWindow>,
 }
 
-/// The CalcpadCE logo (same artwork as the previous GUI).
-pub const LOGO_PNG: &[u8] = include_bytes!("../../assets/calcpadce-logo.png");
+/// The CalcpadEng logo (the CalcpadCE artwork with a yellow core).
+pub const LOGO_PNG: &[u8] = include_bytes!("../../assets/calcpadeng-logo.png");
 
 /// Accent colour (system-style blue).
 pub fn accent(dark: bool) -> Color32 {
@@ -136,11 +161,12 @@ pub fn accent(dark: bool) -> Color32 {
 
 /// Decode a worksheet file: UTF-8 (BOM removed), otherwise Latin-1.
 pub fn decode_worksheet(bytes: &[u8]) -> (String, bool) {
-    let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
-    match std::str::from_utf8(bytes) {
-        Ok(s) => (s.to_string(), false),
-        Err(_) => (bytes.iter().map(|&b| b as char).collect(), true),
-    }
+    crate::fileformat::decode_text(bytes)
+}
+
+/// Read a worksheet file (`.cpd`, `.txt` or compressed `.cpdz`).
+pub fn read_worksheet(path: &std::path::Path) -> std::io::Result<String> {
+    crate::fileformat::read(path).map(|(t, _)| t)
 }
 
 /// Clean, macOS-like look: soft surfaces, rounded controls, hairline borders,
@@ -200,7 +226,7 @@ pub fn setup_style(ctx: &egui::Context, dark: bool) {
     });
 }
 
-/// Program icon: the CalcpadCE logo (simple fallback drawing if it cannot be decoded).
+/// Program icon: the CalcpadEng logo (simple fallback drawing if it cannot be decoded).
 pub fn icon_data() -> egui::IconData {
     if let Ok(img) = image::load_from_memory(LOGO_PNG) {
         let img = img.to_rgba8();
@@ -222,6 +248,7 @@ impl App {
         let (defs, font_report) = crate::fonts::build_fonts();
         ctx.set_fonts(defs);
         let settings_path = settings::settings_path();
+        let recovery_dir = crate::recovery::dir_for(&settings_path);
         let settings = settings::load(&settings_path);
         setup_style(&ctx, settings.dark_preview);
 
@@ -271,6 +298,7 @@ impl App {
             kbd_tab: KbdTab::Basic,
             greek_upper: false,
             settings_open: false,
+            page_setup_open: false,
             help_open: false,
             doctor_text: None,
             font_report,
@@ -281,6 +309,11 @@ impl App {
             started: Instant::now(),
             logo: load_logo(&ctx),
             ime_composing: false,
+            recovery_dir,
+            last_backup: Instant::now(),
+            backed_up: Default::default(),
+            bom_wizard: None,
+            formulas: None,
         };
         app.status = match &app.engine {
             Ok(e) => format!("Ready. CLI: {}", e.description),
@@ -305,7 +338,128 @@ impl App {
         if let Err(hint) = &app.engine {
             app.d.preview.set_message("Calcpad engine not found", hint, false);
         }
+        if let Some(b) = opts.bom.clone() {
+            let id = app.d.id;
+            app.open_bom_wizard(b, id);
+        }
+        if app.screenshot.is_none() {
+            let left = crate::recovery::orphans(&app.recovery_dir, std::process::id());
+            if !left.is_empty() {
+                app.modal = Modal::Recover(left);
+            }
+        }
         app
+    }
+
+    /// The worksheet (tab) with `id`, wherever it is.
+    fn doc_by_id(&mut self, id: u64) -> Option<&mut doc::Doc> {
+        if self.d.id == id {
+            Some(&mut self.d)
+        } else {
+            self.others.iter_mut().find(|d| d.id == id)
+        }
+    }
+
+    /// Ask for a BOM file for the worksheet `doc_id`.
+    pub(super) fn request_bom_import(&mut self, ctx: &egui::Context, doc_id: u64) {
+        if self.dialog_busy {
+            return;
+        }
+        self.dialog_busy = true;
+        let dir = self.last_dir();
+        self.spawn(ctx, move || {
+            let p = rfd::FileDialog::new()
+                .set_title("Import BOM (CSV or Excel)")
+                .add_filter("BOM (*.csv, *.xlsx, *.txt, *.tsv)", &["csv", "CSV", "xlsx", "XLSX", "txt", "tsv"])
+                .add_filter("All files", &["*"])
+                .set_directory(dir)
+                .pick_file();
+            Msg::BomPicked(p, doc_id)
+        });
+    }
+
+    fn open_bom_wizard(&mut self, path: PathBuf, doc_id: u64) {
+        let existing = self.doc_by_id(doc_id).map(|d| d.globals.clone()).unwrap_or_default();
+        match bom_wizard::BomWizard::open(doc_id, path.clone(), &existing) {
+            Ok(w) => self.bom_wizard = Some(w),
+            Err(e) => self.modal = Modal::Message { title: "BOM import".into(), text: format!("{}\n\n{e}", path.display()) },
+        }
+    }
+
+    /// Draw the BOM import window and apply a confirmed import.
+    fn bom_wizard_ui(&mut self, ctx: &egui::Context) {
+        let Some(mut w) = self.bom_wizard.take() else { return };
+        let Some(existing) = self.doc_by_id(w.doc_id).map(|d| d.globals.clone()) else {
+            return; // the worksheet was closed: the import is dropped
+        };
+        match w.ui(ctx, &existing) {
+            bom_wizard::WizardResult::Open => self.bom_wizard = Some(w),
+            bom_wizard::WizardResult::Cancel => self.set_status("BOM import cancelled - nothing changed."),
+            bom_wizard::WizardResult::Import(g, msg) => {
+                let auto = self.settings.auto_refresh;
+                if let Some(doc) = self.doc_by_id(w.doc_id) {
+                    doc.set_globals(g);
+                    if auto {
+                        doc.schedule(DEBOUNCE);
+                    }
+                }
+                self.settings.variables_visible = true;
+                if let Some(dir) = w.path.parent() {
+                    self.settings.last_dir = dir.display().to_string();
+                }
+                self.save_settings();
+                self.set_status(if auto { msg } else { format!("{msg} Press F5 to recalculate.") });
+            }
+        }
+    }
+
+    /// Refresh the crash-recovery copies of worksheets with unsaved changes.
+    fn backup_tick(&mut self) {
+        if self.screenshot.is_some() || self.last_backup.elapsed() < crate::recovery::INTERVAL {
+            return;
+        }
+        self.last_backup = Instant::now();
+        let pid = std::process::id();
+        let mut present = std::collections::HashSet::new();
+        for doc in std::iter::once(&self.d).chain(self.others.iter()) {
+            present.insert(doc.id);
+            if doc.dirty {
+                if crate::recovery::store(&self.recovery_dir, pid, doc.id, doc.current_file.as_deref(), &doc.file_text()).is_ok() {
+                    self.backed_up.insert(doc.id);
+                }
+            } else if self.backed_up.remove(&doc.id) {
+                crate::recovery::remove(&self.recovery_dir, pid, doc.id);
+            }
+        }
+        let gone: Vec<u64> = self.backed_up.iter().copied().filter(|id| !present.contains(id)).collect();
+        for id in gone {
+            self.backed_up.remove(&id);
+            crate::recovery::remove(&self.recovery_dir, pid, id);
+        }
+    }
+
+    /// Open recovered worksheets as tabs with unsaved changes.
+    fn restore_recovered(&mut self, entries: Vec<crate::recovery::Entry>) {
+        let n = entries.len();
+        for e in entries {
+            if !self.d.is_blank() {
+                self.new_tab();
+            }
+            let on_disk = e.file.as_deref().and_then(|f| crate::fileformat::read(f).ok()).map(|(t, _)| crate::globals::split_document(&t));
+            let (text, globals, _) = crate::globals::split_document(&e.text);
+            self.d.editor.set_text(text);
+            self.d.globals = globals;
+            self.d.globals_rev += 1;
+            self.d.current_file = e.file.clone().filter(|_| on_disk.is_some());
+            let (saved_text, saved_globals, _) = on_disk.unwrap_or_default();
+            self.d.saved_text = saved_text;
+            self.d.saved_globals = saved_globals;
+            self.d.update_dirty();
+            self.d.schedule(Duration::ZERO);
+            let _ = std::fs::remove_file(&e.path);
+        }
+        self.last_backup = Instant::now() - crate::recovery::INTERVAL;
+        self.set_status(format!("Restored {n} unsaved worksheet(s) - save them to keep the changes."));
     }
 
     /// Editor colour scheme for the current light/dark mode.
@@ -485,6 +639,11 @@ impl App {
 }
 
 impl eframe::App for App {
+    /// A normal exit (every way of closing the program) needs no crash copies.
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        crate::recovery::remove_all_of(&self.recovery_dir, std::process::id());
+    }
+
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if std::env::var_os("CALCPAD_GUI_DEBUG_KEYS").is_some() {
             ctx.input(|i| {
@@ -497,6 +656,7 @@ impl eframe::App for App {
         }
         self.switch_to(egui::ViewportId::ROOT);
         self.poll_calc(ctx);
+        self.backup_tick();
         self.frame_ui(ctx);
         self.draw_detached(ctx);
         self.screenshot_step(ctx);

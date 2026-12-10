@@ -38,12 +38,16 @@ EMPTY="$ROOT/build/empty"
 mkdir -p "$EMPTY"
 rm -rf "$OUT"
 
+# Windows: a normal folder (no single-file bundle), which also runs under Wine.
+SINGLE_FILE=true
+case "$RID" in win-*) SINGLE_FILE=false ;; esac
+
 echo "Building CalcpadCE $ENGINE_VERSION ($ENGINE_COMMIT$DIRTY) for $RID with .NET SDK $SDK_VERSION ..."
 # Examples and fonts are not shipped with the GUI: point their item globs at an
 # empty folder so nothing is copied (no Georgia Pro, no example collection).
 "$DOTNET" publish "$ENGINE_SRC/Calcpad.Cli/Calcpad.Cli.csproj" \
     -c Release -r "$RID" --self-contained true \
-    -p:PublishSingleFile=true \
+    -p:PublishSingleFile="$SINGLE_FILE" \
     -p:EnableCompressionInSingleFile=false \
     -p:InvariantGlobalization=true \
     -p:PredefinedCulturesOnly=false \
@@ -92,7 +96,9 @@ dotnet_runtime=$RUNTIME_VERSION
 EOF
 
 # Sanity checks: nothing that must not be shipped, everything that must be.
-[ -x "$OUT/Cli" ] || { echo "error: Cli missing" >&2; exit 1; }
+EXE=""
+case "$RID" in win-*) EXE=".exe" ;; esac
+[ -f "$OUT/Cli$EXE" ] || { echo "error: Cli$EXE missing" >&2; exit 1; }
 ls "$OUT"/libSkiaSharp.* >/dev/null 2>&1 || { echo "error: SkiaSharp native library missing" >&2; exit 1; }
 [ -f "$OUT/doc/template.html" ] || { echo "error: report template missing" >&2; exit 1; }
 if find "$OUT" -iname '*georgia*' -o -iname 'wkhtmltopdf*' | grep -q .; then
@@ -100,5 +106,5 @@ if find "$OUT" -iname '*georgia*' -o -iname 'wkhtmltopdf*' | grep -q .; then
     exit 1
 fi
 
-"$OUT/Cli" --version
+if [ -z "$EXE" ]; then "$OUT/Cli" --version; fi
 du -sh "$OUT"

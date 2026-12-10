@@ -1,11 +1,11 @@
 //! Application identity, symbol tables and the virtual keyboard layout (no GUI code).
 
-pub const APP_ID: &str = "org.community.calcpadce.linuxgui";
-pub const APP_TITLE: &str = "CalcpadCE";
+pub const APP_ID: &str = "org.community.calcpadeng.linuxgui";
+pub const APP_TITLE: &str = "CalcpadEng";
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Demo worksheet (same content as the previous GUI).
-pub const DEFAULT_SAMPLE: &str = "' CalcpadCE Demo
+pub const DEFAULT_SAMPLE: &str = "' CalcpadEng Demo
 ' Electrical power across a resistor
 U = 230 V
 R = 47 Ω
@@ -94,6 +94,22 @@ pub const KEYBOARD_ROWS: [&[Key]; 4] = [
     ],
 ];
 
+/// Keyboard tab "Units": SI, Imperial and US units (inserted with a leading space).
+pub const UNIT_ROWS: [&[Key]; 4] = [
+    &[("mm", " mm"), ("cm", " cm"), ("m", " m"), ("km", " km"), ("in", " in"), ("ft", " ft"), ("s", " s"), ("min", " min"), ("h", " h"), ("Hz", " Hz")],
+    &[("N", " N"), ("kN", " kN"), ("MN", " MN"), ("Pa", " Pa"), ("kPa", " kPa"), ("MPa", " MPa"), ("GPa", " GPa"), ("kN/m", " kN/m"), ("kNm", " kNm"), ("psi", " psi")],
+    &[("kg", " kg"), ("t", " t"), ("lb", " lb"), ("kip", " kip"), ("A", " A"), ("V", " V"), ("W", " W"), ("kW", " kW"), ("Ω", " Ω"), ("μF", " μF")],
+    &[("°C", " °C"), ("K", " K"), ("°", "°"), ("rad", " rad"), ("%", "%"), ("m²", " m^2"), ("m³", " m^3"), ("L", " L"), ("bar", " bar"), ("kWh", " kWh")],
+];
+
+/// Keyboard tab "Code": program flow, modules, output control and numerical methods.
+pub const CODE_ROWS: [&[Key]; 4] = [
+    &[("#if", "#if "), ("#else if", "#else if "), ("#else", "#else"), ("#end if", "#end if"), ("#for", "#for i = 1 : 10"), ("#while", "#while "), ("#repeat", "#repeat "), ("#loop", "#loop"), ("#break", "#break"), ("#continue", "#continue")],
+    &[("#def", "#def name$ = "), ("#end def", "#end def"), ("#include", "#include "), ("#local", "#local"), ("#global", "#global"), ("#read", "#read M from data.csv"), ("#write", "#write M to data.csv"), ("#hide", "#hide"), ("#show", "#show"), ("#pre", "#pre")],
+    &[("#post", "#post"), ("#val", "#val"), ("#equ", "#equ"), ("#noc", "#noc"), ("#round", "#round 3"), ("#deg", "#deg"), ("#rad", "#rad"), ("#complex", "#complex"), ("? input", "? {0}"), ("page break", "'<p style=\"break-before:page;\"></p>")],
+    &[("$Plot", "$Plot{f(x) @ x = 0 : 10}"), ("$Root", "$Root{f(x) = 0 @ x = 0 : 10}"), ("$Find", "$Find{f(x) @ x = 0 : 10}"), ("$Sup", "$Sup{f(x) @ x = 0 : 10}"), ("$Inf", "$Inf{f(x) @ x = 0 : 10}"), ("$Integral", "$Integral{f(x) @ x = 0 : 1}"), ("$Derivative", "$Derivative{f(x) @ x = 1}"), ("$Sum", "$Sum{f(k) @ k = 1 : 10}"), ("$Product", "$Product{f(k) @ k = 1 : 10}"), ("$Repeat", "$Repeat{f(k) @ k = 1 : 10}")],
+];
+
 /// Upper-case variant of a Greek keyboard key, if any.
 pub fn greek_upper(lower: &str) -> Option<&'static str> {
     Some(match lower {
@@ -115,7 +131,16 @@ pub const AUTOCOMPLETE_ITEMS: &[&str] = &[
     "area(", "slope(", "sup(", "inf(",
     "#if", "#else", "#end if", "#for", "#repeat", "#loop",
     "#break", "#include", "#hide", "#show", "#pre", "#post",
-    "#round", "#format",
+    "#round", "#format", "#solve", "#simplify", "#expand", "#factor", "#algebra", "#end algebra", "#substitute", "#else if", "#while", "#continue", "#def", "#end def", "#local", "#global",
+    "#read", "#write", "#append", "#val", "#equ", "#noc", "#nosub", "#novar", "#varsub", "#deg", "#rad",
+    "#gra", "#complex", "#split", "#wrap", "$Plot{", "$Map{", "$Root{", "$Find{", "$Sup{", "$Inf{",
+    "$Area{", "$Integral{", "$Slope{", "$Derivative{", "$Sum{", "$Product{", "$Repeat{", "$While{",
+    "$Block{", "$Inline{", "sqr(", "cbrt(", "log_2(", "mod(", "gcd(", "lcm(", "if(", "switch(",
+    "take(", "line(", "spline(", "sum(", "average(", "product(", "mean(", "srss(", "sumsq(",
+    "vector(", "range(", "len(", "size(", "sort(", "rsort(", "order(", "reverse(", "find(", "lookup(",
+    "count(", "search(", "matrix(", "identity(", "diagonal(", "transp(", "det(", "inverse(", "lsolve(",
+    "eigenvals(", "eigenvecs(", "n_rows(", "n_cols(", "row(", "col(", "hlookup(", "vlookup(",
+    "kN", "MN", "kNm", "GPa", "kg", "t", "lb", "kip", "psi", "ksi", "ft", "in", "°C", "kWh", "bar",
     "mm", "cm", "m", "km", "s", "ms", "min", "h",
     "V", "mV", "kV", "A", "mA", "µA", "μA", "Ω", "kΩ", "MΩ",
     "W", "mW", "kW", "F", "mF", "µF", "μF", "nF", "pF",

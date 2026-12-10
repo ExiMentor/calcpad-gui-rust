@@ -319,6 +319,8 @@ impl App {
             // Last window: quit (everything was confirmed).
             self.close_confirmed.clear();
             self.save_settings();
+            // Clean exit: no crash copies needed any more.
+            crate::recovery::remove_all_of(&self.recovery_dir, std::process::id());
             self.allow_close = true;
             self.egui_ctx.send_viewport_cmd_to(ViewportId::ROOT, ViewportCommand::Close);
             return;

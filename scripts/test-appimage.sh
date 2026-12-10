@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke tests for the released AppImage itself (not the individual binaries).
 #
-#   scripts/test-appimage.sh [path/to/CalcPadCE-GUI-*.AppImage]
+#   scripts/test-appimage.sh [path/to/CalcpadEng-*-linux-x86_64.AppImage]
 #
 # Every check runs the AppImage inside a bubblewrap sandbox in which
 #   - no .NET runtime/SDK is visible (system and user installations hidden),
@@ -13,7 +13,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/Cargo.toml" | head -n1)"
-APPIMAGE="$(readlink -f "${1:-$ROOT/dist/CalcPadCE-GUI-$VERSION-x86_64.AppImage}")"
+APPIMAGE="$(readlink -f "${1:-$ROOT/dist/CalcpadEng-$VERSION-linux-x86_64.AppImage}")"
 [ -x "$APPIMAGE" ] || { echo "error: $APPIMAGE not found" >&2; exit 1; }
 command -v bwrap >/dev/null || { echo "error: bubblewrap (bwrap) is required" >&2; exit 1; }
 
@@ -65,8 +65,8 @@ else
 fi
 
 # 2. Version output.
-if sandbox "$APPIMAGE" --version >"$WORK/version.txt" 2>&1 && grep -q "CalcpadCE $VERSION" "$WORK/version.txt"; then
-    ok "--version prints CalcpadCE $VERSION"
+if sandbox "$APPIMAGE" --version >"$WORK/version.txt" 2>&1 && grep -q "CalcpadEng $VERSION" "$WORK/version.txt"; then
+    ok "--version prints CalcpadEng $VERSION"
 else
     bad "--version" "$WORK/version.txt"
 fi
@@ -123,12 +123,12 @@ fi
 
 # 7. Contents: required parts present, forbidden parts absent.
 (cd "$WORK" && "$APPIMAGE" --appimage-extract >/dev/null 2>&1)
-LIB="$WORK/squashfs-root/usr/lib/calcpadce-gui"
+LIB="$WORK/squashfs-root/usr/lib/calcpadeng"
 missing=""
-for f in calcpad-gui engine/Cli engine/libSkiaSharp.so engine/Settings.xml engine/doc/template.html \
+for f in calcpad-eng symbolic/calcpad_symbolic.py engine/Cli engine/libSkiaSharp.so engine/Settings.xml engine/doc/template.html \
          engine/VERSION engine/LICENSE engine/doc/THIRD-PARTY-NOTICES.txt \
          engine/dotnet-runtime/LICENSE.TXT engine/dotnet-runtime/THIRD-PARTY-NOTICES.TXT \
-         licenses/LICENSE-CalcPadCE-GUI.txt licenses/THIRD-PARTY-NOTICES-GUI.txt \
+         licenses/LICENSE-CalcpadEng.txt licenses/THIRD-PARTY-NOTICES-GUI.txt \
          licenses/LICENSE-CalcpadCE-engine.txt licenses/README.txt; do
     [ -e "$LIB/$f" ] || missing="$missing $f"
 done
